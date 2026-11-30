@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Drx</title>
 <style>
-:root{--bg:#030712;--sf:#0d1117;--tx:#f9fafb;--mu:#9ca3af;--bd:#1f2937;--ac:#1d4ed8;--hv:#111827;color-scheme:dark}
+:root{--bg:#090a0f;--sf:#121520;--tx:#f8fafc;--mu:#94a3b8;--bd:#1e2235;--ac:#2563eb;--hv:#181c2c;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -193,7 +193,7 @@ async function openConv(id){conv=id;view++;unread.delete(id);$("side").classList
 $("new").onclick=()=>{conv=null;view++;empty();$("side").classList.remove("open");loadConvs()};
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
-let att=null,imgMode=false;
+let att=null,imgMode=false,activeController=null;
 $("img").onclick=()=>{imgMode=!imgMode;$("img").classList.toggle("p",imgMode);
  $("txt").placeholder=imgMode?"Descreva a imagem (ou anexe uma foto para editar)":"Pergunte, envie um link ou anexe uma foto"};
 $("clip").onclick=()=>$("fi").click();
@@ -219,23 +219,63 @@ function finish(id,data,my,v,w){
  if(v===view){w.classList.remove("dots");if(data.image_path){w.textContent="Aqui está a sua imagem.";showImg(w,data.image_path)}else reply(w,data.reply);if(!my)conv=id;$("msgs").scrollTop=1e9}
  else unread.add(id);
  if(v===view)setTimeout(loadPending,50);loadConvs()}
+function setGenerating(gen){
+ const btn=$("send");
+ if(gen){
+  btn.textContent="⏹";
+  btn.title="Interromper resposta";
+  btn.onclick=stopGeneration;
+ }else{
+  btn.textContent="Enviar";
+  btn.title="Enviar mensagem";
+  btn.onclick=send;
+  activeController=null;
+ }
+}
+function stopGeneration(){
+ if(activeController){activeController.abort();activeController=null;}
+ setGenerating(false);
+ const w=document.querySelector(".m.a.dots");
+ if(w){w.classList.remove("dots");w.textContent="[Resposta interrompida]";}
+}
 async function send(){let t=$("txt").value.trim();if(!t&&att)t="Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
  $("txt").value="";const a=att;att=null;$("chip").classList.add("hide");
  if(!my)$("list").innerHTML="";add("user",t+(a?"\n📎 anexo":""));
  const im=imgMode;if(im){imgMode=false;$("img").classList.remove("p");$("txt").placeholder="Pergunte, envie um link ou anexe uma foto"}
  const w=add("assistant",im?"Criando a imagem":"Pensando",null,true);w.classList.add("dots");
+ setGenerating(true);
+ activeController=new AbortController();
  const t0=Date.now();let data=null,error=null,net=false;
- try{const r=await sb.functions.invoke(im?"image":"chat",{body:im?{prompt:t,conversation_id:my,attachment:a}:{message:t,conversation_id:my,attachment:a}});data=r.data;error=r.error}catch(e){net=true}
- if(error&&error.name==="FunctionsFetchError")net=true;
- if(net){ // a conexão caiu (ex.: você saiu do app): o servidor continua e salva a resposta, então confere
+ try{
+  const fnName=im?"image":"chat";
+  const fnBody=im?{prompt:t,conversation_id:my,attachment:a}:{message:t,conversation_id:my,attachment:a};
+  // Usa fetch direto na edge function para respeitar o AbortController
+  const session=await sb.auth.getSession();
+  const token=session.data.session?.access_token||"";
+  const res=await fetch("https://twxqadcpgichcuazqyrm.supabase.co/functions/v1/"+fnName,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token, "apikey":"sb_publishable_s6xHUK1gxPlGkWqpMDuFGg_n0aN0LJx"},
+   body:JSON.stringify(fnBody),
+   signal:activeController.signal
+  });
+  data=await res.json();
+  if(!res.ok)error={message:data.error||"Erro no servidor"};
+ }catch(e){
+  if(e.name==="AbortError"){
+   pend.delete(key);setGenerating(false);return;
+  }
+  net=true;
+ }
+ setGenerating(false);
+ if(net){
   if(v===view){w.classList.remove("dots");w.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
   const rec=await recover(my,t0);pend.delete(key);
   if(rec)finish(rec.id,{reply:rec.m.content,image_path:rec.m.image_url},my,v,w);
   else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";loadConvs()}
   return}
  pend.delete(key);
- if(error){if(v===view){let m="Erro ao falar com a IA.";try{const j=await error.context.json();m=j.error==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":(j.error||m)}catch(_){}
+ if(error){if(v===view){let m=error.message||"Erro ao falar com a IA.";
    w.classList.remove("dots");w.textContent=m}return}
  if(data&&data.tokens_left!=null)tokens(data.tokens_left);
  finish(data.conversation_id,data,my,v,w)}
