@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Drx</title>
 <style>
-:root{--bg:#030407;--sf:#0d0f17;--tx:#ffffff;--mu:#9ca3af;--bd:#1c2130;--ac:#2563eb;--hv:#141722;color-scheme:dark}
+:root{--bg:#030712;--sf:#0d1117;--tx:#f9fafb;--mu:#9ca3af;--bd:#1f2937;--ac:#1d4ed8;--hv:#111827;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -16,17 +16,17 @@ h1,h2{font-family:Georgia,serif;font-weight:500;margin:0}
 .card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center}
 .card h1{font-size:34px}.mu{color:var(--mu);font-size:14px}
 #app{height:100%;display:flex;padding-top:env(safe-area-inset-top)}
-aside{width:280px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+aside{width:280px;background:var(--hv);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #convs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .cv{padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.cv:hover,.cv.on{background:var(--hv)}
+.cv:hover,.cv.on{background:var(--bd)}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
 header .sp{flex:1}#menu{display:none}
 #msgs{flex:1;overflow:auto;padding:20px 14px}
 .in{max-width:760px;margin:0 auto}
 .m{margin:0 0 18px;white-space:pre-wrap;word-wrap:break-word}
-.m.u{background:var(--hv);padding:10px 14px;border-radius:14px;width:fit-content;max-width:90%;margin-left:auto;border:1px solid var(--bd)}
+.m.u{background:var(--hv);padding:10px 14px;border-radius:14px;width:fit-content;max-width:90%;margin-left:auto}
 .m pre{background:var(--hv);padding:10px;border-radius:8px;overflow:auto;white-space:pre}
 .empty{text-align:center;margin-top:18vh}.empty h1{font-size:30px}
 #box{padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
@@ -38,40 +38,40 @@ header .sp{flex:1}#menu{display:none}
 .row{display:flex;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
 .row b{flex:1;min-width:140px;word-break:break-all;font-weight:500}.row input{width:110px}
 @media(max-width:760px){
- aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px #0008}
+ aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px #0004}
  aside.open{transform:none}#menu{display:block}}
 </style><style>
 body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button{transition:background .15s,transform .05s}button:active{transform:scale(.97)}
-aside{background:var(--sf);border-right:1px solid var(--bd)}
-.cv{padding:9px 12px;border-radius:10px}.cv.on{background:var(--hv);box-shadow:0 1px 3px #0004}
+aside{background:var(--hv);border-right:1px solid var(--bd)}
+.cv{padding:9px 12px;border-radius:10px}.cv.on{background:var(--sf);box-shadow:0 1px 3px #0001}
 header{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:12px 16px}
 header b{font-family:Georgia,serif;font-size:19px;font-weight:500}
-#tk{background:var(--hv);padding:3px 10px;border-radius:999px;font-size:13px;border:1px solid var(--bd)}
+#tk{background:var(--hv);padding:3px 10px;border-radius:999px;font-size:13px}
 .m{line-height:1.75}.m.u{background:var(--ac);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 15px}
-.m b{font-weight:650}
-.m code{background:var(--hv);padding:1px 6px;border-radius:6px;font-size:.92em;border:1px solid var(--bd)}
+.m.a{padding-right:6px}.m b{font-weight:650}
+.m code{background:var(--hv);padding:1px 6px;border-radius:6px;font-size:.92em}
 .cb{position:relative;margin:12px 0;white-space:normal}
-.cb pre{background:#0a0c12;color:#f3f4f6;border-radius:12px;padding:38px 14px 14px;margin:0;font-size:13.5px;line-height:1.55;overflow:auto;white-space:pre;border:1px solid var(--bd)}
-.cp{position:absolute;top:7px;right:8px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#f3f4f6}
-.dl{position:absolute;top:7px;right:118px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#f3f4f6}
+.cb pre{background:#1c1b19;color:#ecebe4;border-radius:12px;padding:38px 14px 14px;margin:0;font-size:13.5px;line-height:1.55;overflow:auto;white-space:pre}
+.cp{position:absolute;top:7px;right:8px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
+.dl{position:absolute;top:7px;right:118px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
 .bar{position:absolute;top:7px;right:8px;display:flex;gap:6px}
-.bar button{position:static;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#f3f4f6}
+.bar button{position:static;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
 body:not(.adm) .gb{display:none}
 .brand{display:flex;align-items:baseline;gap:8px;padding:4px 6px 8px}.brand b{font-family:Georgia,serif;font-size:24px;font-weight:500}
 .cv{display:flex;align-items:center;gap:4px}.cv .ct{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cx{border:0;background:transparent;padding:2px 6px;opacity:.5;font-size:14px}.cx:hover{opacity:1}
 .m{animation:rise .25s ease}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.dots{color:var(--mu)}
+.dots{color:var(--mu)}.dots::after{content:"";animation:dt 1.2s steps(4) infinite}@keyframes dt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 #new{border-radius:12px;padding:10px 14px;font-weight:500}
 #msgs{scroll-behavior:smooth}
 .cp2{display:block;margin-top:6px;font-size:12px;padding:3px 10px;border-radius:8px;background:transparent;color:var(--mu)}
 .empty h1{font-size:32px;margin-bottom:22px}
-.sg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sg button{border-radius:999px;padding:9px 16px;background:var(--sf);border:1px solid var(--bd)}
-#box .in{border-radius:24px;padding:8px 10px;box-shadow:0 4px 18px #00000066}
+.sg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sg button{border-radius:999px;padding:9px 16px;background:var(--sf)}
+#box .in{border-radius:24px;padding:8px 10px;box-shadow:0 4px 18px #0000001a}
 #box .in:focus-within{border-color:var(--ac)}
-#send{border-radius:999px;padding:8px 18px;min-width:44px;display:flex;align-items:center;justify-content:center}
-#clip,#img{border:0;background:transparent;font-size:18px;padding:6px 8px}#img.p{background:var(--ac);border-radius:8px}
+#send{border-radius:999px;padding:8px 18px}
+#clip,#img{border:0;background:transparent;font-size:18px;padding:6px 8px}#img.p{background:var(--ac)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
 </style></head><body>
 
@@ -89,7 +89,7 @@ body:not(.adm) .gb{display:none}
   <div class="mu" id="who"></div><button id="out">Sair</button></aside>
  <main><header><button id="menu">☰</button><b>Drx</b><span class="sp"></span><span class="mu" id="tk"></span></header>
   <div id="msgs"><div class="in" id="list"></div></div>
-  <div id="box"><div class="in" style="flex-wrap:wrap"><div id="chip" class="mu hide" style="width:100%;cursor:pointer"></div><button id="clip" title="Anexar foto ou PDF">📎</button><button id="img" title="Criar ou editar imagem">🎨</button><input type="file" id="fi" accept="image/*,application/pdf" class="hide"><textarea id="txt" rows="1" placeholder="Pergunte, envie um link ou anexe uma foto" style="flex:1;min-width:0;width:auto"></textarea><button class="p" id="send" title="Enviar">➤</button></div></div>
+  <div id="box"><div class="in" style="flex-wrap:wrap"><div id="chip" class="mu hide" style="width:100%;cursor:pointer"></div><button id="clip" title="Anexar foto ou PDF">📎</button><button id="img" title="Criar ou editar imagem">🎨</button><input type="file" id="fi" accept="image/*,application/pdf" class="hide"><textarea id="txt" rows="1" placeholder="Pergunte, envie um link ou anexe uma foto" style="flex:1;min-width:0;width:auto"></textarea><button class="p" id="send">Enviar</button></div></div>
  </main>
 </section>
 
@@ -129,7 +129,6 @@ const sb=supabase.createClient("https://twxqadcpgichcuazqyrm.supabase.co","sb_pu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let me=null,conv=null,view=0;const pend=new Set(),unread=new Set();
-let abortController=null, isGenerating=false;
 
 const EXT={html:"html",js:"js",javascript:"js",ts:"ts",typescript:"ts",tsx:"tsx",jsx:"jsx",python:"py",py:"py",css:"css",json:"json",sql:"sql",bash:"sh",sh:"sh",shell:"sh",java:"java",cs:"cs",csharp:"cs",cpp:"cpp",c:"c",gdscript:"gd",gd:"gd",lua:"lua",yaml:"yml",yml:"yml",md:"md",markdown:"md",kotlin:"kt",swift:"swift",php:"php",go:"go",rust:"rs",rs:"rs",xml:"xml",dart:"dart",ruby:"rb",txt:"txt"};
 async function dl(name,text){name=name.split("/").pop();const f=new File([text],name,{type:"text/plain"});
@@ -220,102 +219,26 @@ function finish(id,data,my,v,w){
  if(v===view){w.classList.remove("dots");if(data.image_path){w.textContent="Aqui está a sua imagem.";showImg(w,data.image_path)}else reply(w,data.reply);if(!my)conv=id;$("msgs").scrollTop=1e9}
  else unread.add(id);
  if(v===view)setTimeout(loadPending,50);loadConvs()}
-
-function setGenerating(active){
- isGenerating=active;
- const btn=$("send");
- if(active){
-  btn.textContent="⏹";
-  btn.title="Interromper resposta";
-  btn.style.background="#dc2626";
-  btn.style.borderColor="#dc2626";
- }else{
-  btn.textContent="➤";
-  btn.title="Enviar";
-  btn.style.background="";
-  btn.style.borderColor="";
- }
-}
-
-async function send(){
- if(isGenerating){
-  if(abortController)abortController.abort();
-  return;
- }
- let t=$("txt").value.trim();if(!t&&att)t="Leia e explique este anexo.";if(!t)return;
+async function send(){let t=$("txt").value.trim();if(!t&&att)t="Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
  $("txt").value="";const a=att;att=null;$("chip").classList.add("hide");
  if(!my)$("list").innerHTML="";add("user",t+(a?"\n📎 anexo":""));
  const im=imgMode;if(im){imgMode=false;$("img").classList.remove("p");$("txt").placeholder="Pergunte, envie um link ou anexe uma foto"}
- 
- const steps = ["Analisando pedido...", "Processando informações...", "Elaborando resposta..."];
- let stepIdx = 0;
- const w=add("assistant",steps[0],null,true);w.classList.add("dots");
- const stepInterval = setInterval(()=>{
-  stepIdx = (stepIdx + 1) % steps.length;
-  if(w.classList.contains("dots")) w.textContent = steps[stepIdx];
- }, 2500);
-
- setGenerating(true);
- abortController = new AbortController();
+ const w=add("assistant",im?"Criando a imagem":"Pensando",null,true);w.classList.add("dots");
  const t0=Date.now();let data=null,error=null,net=false;
- 
- try{
-  const fnName = im?"image":"chat";
-  const payload = im?{prompt:t,conversation_id:my,attachment:a}:{message:t,conversation_id:my,attachment:a};
-  const {data:sessionData} = await sb.auth.getSession();
-  const token = sessionData?.session?.access_token;
-
-  const resp = await fetch(`https://twxqadcpgichcuazqyrm.supabase.co/functions/v1/${fnName}`,{
-   method: "POST",
-   headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${token || "sb_publishable_s6xHUK1gxPlGkWqpMDuFGg_n0aN0LJx"}`
-   },
-   body: JSON.stringify(payload),
-   signal: abortController.signal
-  });
-  
-  if(!resp.ok){
-   let errTxt = "Erro ao falar com a IA.";
-   try{ const j = await resp.json(); errTxt = j.error==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":(j.error||errTxt); }catch(_){}
-   error = { message: errTxt };
-  } else {
-   data = await resp.json();
-  }
- }catch(e){
-  if(e.name === "AbortError"){
-   error = { message: "Resposta interrompida pelo usuário." };
-  } else {
-   net = true;
-  }
- }
- 
- clearInterval(stepInterval);
- setGenerating(false);
- abortController = null;
- pend.delete(key);
-
- if(net){
-  if(v===view){w.classList.remove("dots");w.textContent="Conexão instável. Verificando se a resposta foi salva..."}
-  const rec=await recover(my,t0);
+ try{const r=await sb.functions.invoke(im?"image":"chat",{body:im?{prompt:t,conversation_id:my,attachment:a}:{message:t,conversation_id:my,attachment:a}});data=r.data;error=r.error}catch(e){net=true}
+ if(error&&error.name==="FunctionsFetchError")net=true;
+ if(net){ // a conexão caiu (ex.: você saiu do app): o servidor continua e salva a resposta, então confere
+  if(v===view){w.classList.remove("dots");w.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
+  const rec=await recover(my,t0);pend.delete(key);
   if(rec)finish(rec.id,{reply:rec.m.content,image_path:rec.m.image_url},my,v,w);
   else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";loadConvs()}
-  return;
- }
- 
- if(error){
-  if(v===view){
-   w.classList.remove("dots");
-   w.textContent = error.message;
-  }
-  return;
- }
- 
+  return}
+ pend.delete(key);
+ if(error){if(v===view){let m="Erro ao falar com a IA.";try{const j=await error.context.json();m=j.error==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":(j.error||m)}catch(_){}
+   w.classList.remove("dots");w.textContent=m}return}
  if(data&&data.tokens_left!=null)tokens(data.tokens_left);
- finish(data.conversation_id,data,my,v,w);
-}
-
+ finish(data.conversation_id,data,my,v,w)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)loadConvs()});
 $("send").onclick=send;
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}});
@@ -382,6 +305,7 @@ $("igmax").onchange=async()=>{await sb.from("ig_settings").update({max_per_day:M
 async function igPrep(f){
  if(f.type.startsWith("video/")){if(f.size>50e6)throw new Error(f.name+": vídeo acima de 50 MB.");return{blob:f,ext:f.type==="video/quicktime"?"mov":"mp4",type:"REELS",ct:f.type}}
  if(!f.type.startsWith("image/"))throw new Error(f.name+": use foto ou vídeo MP4/MOV.");
+ // o Instagram só aceita fotos entre 4:5 (vertical) e 1.91:1 (horizontal): ajusta com fundo desfocado, sem cortar a foto
  const bm=await createImageBitmap(f),ra=bm.width/bm.height;let cw=bm.width,ch=bm.height;
  if(ra<0.81)cw=Math.round(bm.height*0.81);else if(ra>1.85)ch=Math.round(bm.width/1.85);
  const k=Math.min(1,1440/Math.max(cw,ch)),c=document.createElement("canvas");c.width=Math.round(cw*k);c.height=Math.round(ch*k);
