@@ -87,7 +87,6 @@ body:not(.adm) .gb{display:none}
 <section id="app" class="hide">
  <aside id="side"><div class="brand"><span>⚡</span><b>Drx</b><span class="mu" style="font-size:12px">v3.0</span></div><button class="p" id="new"><span>✨</span> Nova conversa</button><div id="convs"></div>
   <button id="admbtn" class="hide">⚙️ Painel admin</button>
-  <button id="apkbtn">📥 Baixar APK</button>
   <div class="mu" id="who"></div><button id="out">🚪 Sair</button></aside>
  <main><header><button id="menu">☰</button><b>⚡ Drx</b><span class="sp"></span><span class="mu" id="tk"></span></header>
   <div id="msgs"><div class="in" id="list"></div></div>
@@ -196,15 +195,19 @@ $("new").onclick=()=>{conv=null;view++;empty();$("side").classList.remove("open"
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
 let attachments=[],imgMode=false,activeController=null;
+$("apkbtn").onclick=()=>{
+ window.open("https://github.com/gustavadefreitas78-max/DrxCoorp-/releases/latest/download/app-release.apk","_blank");
+};
 $("img").onclick=()=>{imgMode=!imgMode;$("img").classList.toggle("p",imgMode);
- $("txt").placeholder=imgMode?"Descreva a imagem (ou anexe fotos para editar)":"Pergunte algo, envie arquivos ou cole um link..."};
+ $("txt").placeholder=imgMode?"🎨 Descreva a imagem (ou anexe fotos para editar)":"💬 Pergunte algo, envie arquivos ou cole um link..."};
 $("clip").onclick=()=>$("fi").click();
 $("fi").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;
  for(const f of files){try{const p=await prep(f);attachments.push({name:f.name,mime:f.type||"image/jpeg",data:p})}catch(err){alert(err.message)}}
  updateChip();};
 function updateChip(){if(!attachments.length){$("chip").classList.add("hide");return}
- $("chip").textContent="📎 "+attachments.length+" arquivo(s) anexado(s) (toque para remover)";$("chip").classList.remove("hide")}
-$("chip").onclick={()=>{attachments=[];updateChip()}};
+ $("chip").innerHTML="📎 <b>"+attachments.length+" arquivo(s):</b> "+attachments.map(a=>esc(a.name)).join(", ")+" <span style='opacity:0.7;cursor:pointer;margin-left:8px'>[limpar ✕]</span>";
+ $("chip").classList.remove("hide")}
+$("chip").onclick=e=>{if(e.target.tagName==="SPAN"||e.target.textContent.includes("limpar")){attachments=[];updateChip()}};
 function b64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 async function prep(f){
  if(f.size>10e6)throw new Error(f.name+" muito grande (máx. 10MB).");
