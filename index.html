@@ -1,83 +1,82 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Drx · IA Completa</title>
+<title>Drx</title>
 <style>
-:root{--bg:#030407;--sf:#0d1117;--tx:#f8fafc;--mu:#8b949e;--bd:#21262d;--ac:#2563eb;--hv:#161b22;color-scheme:dark}
+:root{--bg:#030712;--sf:#0d1117;--tx:#f9fafb;--mu:#9ca3af;--bd:#1f2937;--ac:#1d4ed8;--hv:#111827;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--bd);background:var(--sf);border-radius:12px;padding:9px 16px;transition:all .15s ease}
-button:hover{background:var(--hv);border-color:#30363d}
-button:active{transform:scale(.97)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:8px 14px}
 button.p{background:var(--ac);border-color:var(--ac);color:#fff}
-button.p:hover{background:#1d4ed8}
-input,select,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;width:100%;outline:none;transition:border-color .15s}
-input:focus,textarea:focus{border-color:var(--ac)}
-h1,h2{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;margin:0}
+input,select,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;width:100%}
+h1,h2{font-family:Georgia,serif;font-weight:500;margin:0}
 .hide{display:none!important}
-#auth{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 20%,#0f172a 0%,#030407 100%)}
-.card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;text-align:center;background:var(--sf);border:1px solid var(--bd);padding:32px 24px;border-radius:24px;box-shadow:0 12px 40px #00000066}
-.card h1{font-size:32px;letter-spacing:-0.5px}.mu{color:var(--mu);font-size:13.5px}
+#auth{height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.card h1{font-size:34px}.mu{color:var(--mu);font-size:14px}
 #app{height:100%;display:flex;padding-top:env(safe-area-inset-top)}
-aside{width:280px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:14px;gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-#convs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
-.cv{padding:10px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;display:flex;align-items:center;gap:8px;color:#c9d1d9}
-.cv:hover{background:var(--hv);color:var(--tx)}
-.cv.on{background:var(--hv);border:1px solid var(--bd);color:var(--tx);font-weight:500}
-main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);z-index:10}
-header b{font-size:18px;font-weight:600;letter-spacing:-0.3px}
-#tk{background:var(--hv);padding:4px 12px;border-radius:999px;font-size:12.5px;border:1px solid var(--bd)}
-#msgs{flex:1;overflow:auto;padding:24px 16px;scroll-behavior:smooth}
-.in{max-width:780px;margin:0 auto}
-.m{margin:0 0 20px;white-space:pre-wrap;word-wrap:break-word;line-height:1.75}
-.m.u{background:var(--ac);color:#fff;border-radius:20px 20px 4px 20px;padding:12px 18px;width:fit-content;max-width:88%;margin-left:auto;box-shadow:0 4px 12px #2563eb33}
-.m.a{padding-right:6px}
-.m code{background:var(--hv);padding:2px 6px;border-radius:6px;font-size:.9em;border:1px solid var(--bd)}
-.cb{position:relative;margin:14px 0;white-space:normal}
-.cb pre{background:#0d1117;color:#e6edf3;border:1px solid var(--bd);border-radius:14px;padding:42px 16px 16px;margin:0;font-size:13.5px;line-height:1.6;overflow:auto;white-space:pre}
-.bar{position:absolute;top:8px;right:10px;display:flex;gap:6px}
-.bar button,.cp,.dl,.gb{position:static;font-size:11.5px;padding:4px 10px;border-radius:8px;background:var(--hv);border:1px solid var(--bd);color:var(--mu);cursor:pointer}
-.bar button:hover,.cp:hover,.dl:hover,.gb:hover{background:#30363d;color:var(--tx)}
-body:not(.adm) .gb{display:none}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-size:20px;font-weight:600}
-.cv .ct{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cx{border:0;background:transparent;padding:4px 8px;opacity:.4;font-size:14px;border-radius:6px}
-.cx:hover{opacity:1;background:var(--bd)}
-.m{animation:rise .2s cubic-bezier(0.16,1,0.3,1)}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.dots{color:var(--mu)}.dots::after{content:"";animation:dt 1.2s steps(4) infinite}@keyframes dt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-#new{border-radius:12px;padding:10px 14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
-.cp2{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;padding:4px 12px;border-radius:8px;background:var(--sf);border:1px solid var(--bd);color:var(--mu)}
-.cp2:hover{color:var(--tx);background:var(--hv)}
-.empty{text-align:center;margin-top:16vh}
-.empty h1{font-size:32px;margin-bottom:20px;font-weight:600;letter-spacing:-0.5px}
-.sg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:600px;margin:0 auto}
-.sg button{border-radius:999px;padding:10px 18px;background:var(--sf);border:1px solid var(--bd);font-size:14px}
-.sg button:hover{border-color:var(--ac)}
-#box{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
-#box .in{display:flex;gap:8px;align-items:flex-end;background:var(--sf);border:1px solid var(--bd);border-radius:24px;padding:8px 12px;box-shadow:0 8px 32px #00000044;transition:border-color .15s}
-#box .in:focus-within{border-color:var(--ac)}
-#box textarea{border:0;resize:none;max-height:160px;background:transparent;padding:8px 4px;line-height:1.5}
-#send{border-radius:999px;padding:8px 18px;font-weight:500}
-#clip,#img{border:0;background:transparent;font-size:20px;padding:8px;border-radius:50%;color:var(--mu)}
-#clip:hover,#img:hover{color:var(--tx);background:var(--hv)}
-#img.p{background:var(--ac);color:#fff}
-#adm{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 40px}
-#adm .in{display:flex;flex-direction:column;gap:14px;max-width:900px;margin:0 auto}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:12px}
-.tabs button{border-radius:10px;padding:8px 16px}
-.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.row{display:flex;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:12px 16px;flex-wrap:wrap}
-.row b{flex:1;min-width:140px;word-break:break-all;font-weight:500}.row input{width:120px}
-#chip{padding:6px 12px;background:var(--hv);border-radius:8px;border:1px solid var(--bd);font-size:12.5px;color:var(--tx);display:flex;align-items:center;gap:6px;cursor:pointer}
+aside{width:280px;background:var(--hv);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:12px;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#convs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.cv{padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.cv:hover,.cv.on{background:var(--bd)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+header .sp{flex:1}#menu{display:none}
+#msgs{flex:1;overflow:auto;padding:20px 14px}
+.in{max-width:760px;margin:0 auto}
+.m{margin:0 0 18px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{background:var(--hv);padding:10px 14px;border-radius:14px;width:fit-content;max-width:90%;margin-left:auto}
+.m pre{background:var(--hv);padding:10px;border-radius:8px;overflow:auto;white-space:pre}
+.empty{text-align:center;margin-top:18vh}.empty h1{font-size:30px}
+#box{padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+#box .in{display:flex;gap:8px;align-items:flex-end;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:8px}
+#box textarea{border:0;resize:none;max-height:160px;background:transparent;padding:6px 8px}
+#adm{position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+#adm .in{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.row b{flex:1;min-width:140px;word-break:break-all;font-weight:500}.row input{width:110px}
 @media(max-width:760px){
- aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.25s cubic-bezier(0.16,1,0.3,1);box-shadow:4px 0 24px #00000088}
+ aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px #0004}
  aside.open{transform:none}#menu{display:block}}
+</style><style>
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{transition:background .15s,transform .05s}button:active{transform:scale(.97)}
+aside{background:var(--hv);border-right:1px solid var(--bd)}
+.cv{padding:9px 12px;border-radius:10px}.cv.on{background:var(--sf);box-shadow:0 1px 3px #0001}
+header{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:12px 16px}
+header b{font-family:Georgia,serif;font-size:19px;font-weight:500}
+#tk{background:var(--hv);padding:3px 10px;border-radius:999px;font-size:13px}
+.m{line-height:1.75}.m.u{background:var(--ac);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 15px}
+.m.a{padding-right:6px}.m b{font-weight:650}
+.m code{background:var(--hv);padding:1px 6px;border-radius:6px;font-size:.92em}
+.cb{position:relative;margin:12px 0;white-space:normal}
+.cb pre{background:#1c1b19;color:#ecebe4;border-radius:12px;padding:38px 14px 14px;margin:0;font-size:13.5px;line-height:1.55;overflow:auto;white-space:pre}
+.cp{position:absolute;top:7px;right:8px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
+.dl{position:absolute;top:7px;right:118px;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
+.bar{position:absolute;top:7px;right:8px;display:flex;gap:6px}
+.bar button{position:static;font-size:12px;padding:3px 10px;border-radius:8px;background:#ffffff1a;border-color:#ffffff30;color:#ecebe4}
+body:not(.adm) .gb{display:none}
+.brand{display:flex;align-items:baseline;gap:8px;padding:4px 6px 8px}.brand b{font-family:Georgia,serif;font-size:24px;font-weight:500}
+.cv{display:flex;align-items:center;gap:4px}.cv .ct{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx{border:0;background:transparent;padding:2px 6px;opacity:.5;font-size:14px}.cx:hover{opacity:1}
+.m{animation:rise .25s ease}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dots{color:var(--mu)}.dots::after{content:"";animation:dt 1.2s steps(4) infinite}@keyframes dt{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#new{border-radius:12px;padding:10px 14px;font-weight:500}
+#msgs{scroll-behavior:smooth}
+.cp2{display:block;margin-top:6px;font-size:12px;padding:3px 10px;border-radius:8px;background:transparent;color:var(--mu)}
+.empty h1{font-size:32px;margin-bottom:22px}
+.sg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sg button{border-radius:999px;padding:9px 16px;background:var(--sf)}
+#box .in{border-radius:24px;padding:8px 10px;box-shadow:0 4px 18px #0000001a}
+#box .in:focus-within{border-color:var(--ac)}
+#send{border-radius:999px;padding:8px 18px}
+#clip,#img{border:0;background:transparent;font-size:18px;padding:6px 8px}#img.p{background:var(--ac)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
 </style></head><body>
 
 <section id="auth"><div class="card">
- <h1>⚡ Drx</h1><div class="mu">Sua IA completa e inteligente. Entre ou crie sua conta.</div>
+ <h1>Drx</h1><div class="mu">Sua IA completa. Entre ou crie uma conta.</div>
  <input id="em" type="email" placeholder="E-mail" autocomplete="email">
  <input id="pw" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
  <button class="p" id="login">Entrar</button><button id="signup">Criar conta</button>
@@ -85,18 +84,18 @@ body:not(.adm) .gb{display:none}
 </div></section>
 
 <section id="app" class="hide">
- <aside id="side"><div class="brand"><span>⚡</span><b>Drx</b><span class="mu" style="font-size:12px">v3.0</span></div><button class="p" id="new"><span>✨</span> Nova conversa</button><div id="convs"></div>
-  <button id="admbtn" class="hide">⚙️ Painel admin</button>
-  <div class="mu" id="who"></div><button id="out">🚪 Sair</button></aside>
- <main><header><button id="menu">☰</button><b>⚡ Drx</b><span class="sp"></span><span class="mu" id="tk"></span></header>
+ <aside id="side"><div class="brand"><b>Drx</b><span class="mu">IA completa</span></div><button class="p" id="new">+ Nova conversa</button><div id="convs"></div>
+  <button id="admbtn" class="hide">Painel admin</button>
+  <div class="mu" id="who"></div><button id="out">Sair</button></aside>
+ <main><header><button id="menu">☰</button><b>Drx</b><span class="sp"></span><span class="mu" id="tk"></span></header>
   <div id="msgs"><div class="in" id="list"></div></div>
-  <div id="box"><div class="in" style="flex-wrap:wrap"><div id="chip" class="hide" style="width:100%"></div><button id="clip" title="Anexar fotos, vídeos ou arquivos">📎</button><button id="img" title="Criar ou editar imagem">🎨</button><input type="file" id="fi" multiple accept="image/*,application/pdf,video/*,audio/*,.txt,.json,.csv,.py,.js" class="hide"><textarea id="txt" rows="1" placeholder="Pergunte algo, envie arquivos ou cole um link..." style="flex:1;min-width:0;width:auto"></textarea><button class="p" id="send">Enviar</button></div></div>
+  <div id="box"><div class="in" style="flex-wrap:wrap"><div id="chip" class="mu hide" style="width:100%;cursor:pointer"></div><button id="clip" title="Anexar foto ou PDF">📎</button><button id="img" title="Criar ou editar imagem">🎨</button><input type="file" id="fi" accept="image/*,application/pdf" class="hide"><textarea id="txt" rows="1" placeholder="Pergunte, envie um link ou anexe uma foto" style="flex:1;min-width:0;width:auto"></textarea><button class="p" id="send">Enviar</button></div></div>
  </main>
 </section>
 
 <section id="adm" class="hide"><div class="in">
- <div class="row"><h2 style="flex:1">⚙️ Painel admin</h2><button id="admx">✕ Fechar</button></div>
- <div class="tabs"><button data-t="u" class="on">👥 Contas</button><button data-t="b">📚 Livros</button><button data-t="t">🧠 Ensinar</button><button data-t="g">🐙 GitHub</button><button data-t="i">📸 Instagram</button><button data-t="h">📜 Histórico</button></div>
+ <div class="row"><h2 style="flex:1">Painel admin</h2><button id="admx">Fechar</button></div>
+ <div class="tabs"><button data-t="u" class="on">Contas</button><button data-t="b">Livros</button><button data-t="t">Ensinar</button><button data-t="g">GitHub</button><button data-t="i">Instagram</button><button data-t="h">Histórico</button></div>
  <div id="pi" class="hide">
  <div class="row"><b id="igst" style="flex:1">Verificando conexão...</b><button class="p" id="igpause">...</button></div>
  <div class="row"><span class="mu">Máx. posts por dia</span><input id="igmax" type="number" min="1" max="10" style="width:70px"><span class="mu">Horário diário</span><input id="ighour" type="time" value="19:00" style="width:110px"></div>
@@ -120,8 +119,8 @@ body:not(.adm) .gb{display:none}
 </div></section>
 
 <div id="gh" class="hide" style="position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px">
- <div style="background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:24px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 48px #00000088">
-  <h2>🐙 Enviar ao GitHub</h2><select id="ghrepo"></select><input id="ghpath" placeholder="Caminho do arquivo (ex.: src/main.js)"><input id="ghbr" placeholder="Branch (vazio = padrão)"><input id="ghmsg" placeholder="Mensagem do commit (opcional)">
+ <div style="background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px">
+  <h2>Enviar ao GitHub</h2><select id="ghrepo"></select><input id="ghpath" placeholder="Caminho do arquivo (ex.: src/main.js)"><input id="ghbr" placeholder="Branch (vazio = padrão)"><input id="ghmsg" placeholder="Mensagem do commit (opcional)">
   <div class="mu" id="ghst"></div><div class="row" style="justify-content:flex-end;border:0;background:none"><button id="ghno">Fechar</button><button class="p" id="ghok">Enviar</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -139,14 +138,14 @@ function md(t){let h="";
  String(t).split("```").forEach((p,i)=>{
   if(i%2){const m=p.match(/^([\w+#-]*)\n/),lang=m?m[1].toLowerCase():"",c=p.replace(/^[\w+#-]*\n/,"").replace(/\n$/,"");
    const fn=(c.split("\n")[0].match(/(?:arquivo|file|filename)\s*:\s*([\w.\/-]+)/i)||[])[1]||("drx-codigo."+(EXT[lang]||"txt"));
-   h+='<div class="cb"><div class="bar"><button class="gb" data-fn="'+esc(fn)+'">🐙 GitHub</button><button class="dl" data-fn="'+esc(fn)+'">💾 Baixar</button><button class="cp">📋 Copiar</button></div><pre>'+esc(c)+"</pre></div>"}
+   h+='<div class="cb"><div class="bar"><button class="gb" data-fn="'+esc(fn)+'">GitHub</button><button class="dl" data-fn="'+esc(fn)+'">Baixar</button><button class="cp">Copiar</button></div><pre>'+esc(c)+"</pre></div>"}
   else h+=esc(p).replace(/^#{1,3} (.+)$/gm,"<b>$1</b>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>")});
  return h}
 async function copy(t,b){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
- const o=b.textContent;b.textContent="✨ Copiado!";setTimeout(()=>{b.textContent=o},1300)}
-function reply(d,text){d.dataset.raw=text;d.innerHTML=md(text);const b=document.createElement("button");b.className="cp2";b.textContent="📋 Copiar resposta";
+ const o=b.textContent;b.textContent="Copiado!";setTimeout(()=>{b.textContent=o},1300)}
+function reply(d,text){d.dataset.raw=text;d.innerHTML=md(text);const b=document.createElement("button");b.className="cp2";b.textContent="Copiar resposta";
  b.onclick=()=>copy(d.dataset.raw,b);d.appendChild(b);
- if(d.querySelectorAll(".cb").length>1&&window.JSZip){const z=document.createElement("button");z.className="cp2";z.textContent="📦 Baixar tudo (.zip)";z.onclick=()=>zipAll(d);d.appendChild(z)}}
+ if(d.querySelectorAll(".cb").length>1&&window.JSZip){const z=document.createElement("button");z.className="cp2";z.textContent="Baixar tudo (.zip)";z.onclick=()=>zipAll(d);d.appendChild(z)}}
 async function zipAll(d){const z=new JSZip(),used={};
  d.querySelectorAll(".cb").forEach((c,i)=>{let n=(c.querySelector(".dl").dataset.fn||"arquivo"+i).split("..").join("").replace(/^\/+/,"");
   if(used[n]){used[n]++;n=used[n]+"_"+n}else used[n]=1;z.file(n,c.querySelector("pre").textContent)});
@@ -158,7 +157,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)copy(
 function add(role,text,img,temp){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");
  if(role==="user"||temp)d.innerHTML=esc(text);else reply(d,text);$("list").appendChild(d);$("msgs").scrollTop=1e9;if(img)showImg(d,img);return d}
 async function showImg(d,path){const{data}=await sb.storage.from("chat-images").createSignedUrl(path,3600);if(!data)return;
- const i=document.createElement("img");i.src=data.signedUrl;i.style.cssText="max-width:100%;border-radius:14px;display:block;margin-top:8px;box-shadow:0 4px 16px #00000066";
+ const i=document.createElement("img");i.src=data.signedUrl;i.style.cssText="max-width:100%;border-radius:12px;display:block;margin-top:8px";
  i.onload=()=>{$("msgs").scrollTop=1e9};d.appendChild(i)}
 function empty(){$("list").innerHTML='<div class="empty"><h1>Como posso ajudar hoje?</h1><div class="sg"><button data-s="Me ajude a resolver um problema no meu jogo: ">🎮 Criar um jogo</button><button data-s="Crie um plano de conteúdo e marketing para: ">📣 Marketing e conteúdo</button><button data-s="Escreva um código completo para: ">💻 Escrever código</button><button data-s="Explique de forma simples: ">💡 Aprender algo</button></div></div>'}
 
@@ -169,14 +168,14 @@ async function authgo(sign){const e=$("em").value.trim(),p=$("pw").value;$("amsg
  if(r.error){$("amsg").textContent=r.error.message;return}
  if(sign&&!r.data.session){$("amsg").textContent="Conta criada. Confirme o e-mail e depois entre.";return}
  start()}
-$("out").onclick=async()=>{await sb.auth.signOut();localStorage.clear();location.reload()};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 async function start(){
  const{data:{user}}=await sb.auth.getUser();if(!user){return}
  const{data:p}=await sb.from("profiles").select("*").eq("id",user.id).single();me=p;
  $("auth").classList.add("hide");$("app").classList.remove("hide");
  $("who").textContent=p.email;document.body.classList.toggle("adm",p.role==="admin");tokens(p.tokens);$("admbtn").classList.toggle("hide",p.role!=="admin");
- empty();loadConvs();checkBackgroundRecovery()}
+ empty();loadConvs()}
 function tokens(n){$("tk").textContent=Number(n).toLocaleString("pt-BR")+" tokens"}
 async function loadConvs(){const{data}=await sb.from("conversations").select("id,title").eq("user_id",me.id).order("created_at",{ascending:false});
  $("convs").innerHTML="";(data||[]).forEach(c=>{const d=document.createElement("div");d.className="cv"+(c.id===conv?" on":"");
@@ -194,43 +193,22 @@ async function openConv(id){conv=id;view++;unread.delete(id);$("side").classList
 $("new").onclick=()=>{conv=null;view++;empty();$("side").classList.remove("open");loadConvs()};
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
-let attachments=[],imgMode=false,activeController=null;
-$("apkbtn").onclick=()=>{
- window.open("https://github.com/gustavadefreitas78-max/DrxCoorp-/releases/latest/download/app-release.apk","_blank");
-};
+let att=null,imgMode=false;
 $("img").onclick=()=>{imgMode=!imgMode;$("img").classList.toggle("p",imgMode);
- $("txt").placeholder=imgMode?"🎨 Descreva a imagem (ou anexe fotos para editar)":"💬 Pergunte algo, envie arquivos ou cole um link..."};
+ $("txt").placeholder=imgMode?"Descreva a imagem (ou anexe uma foto para editar)":"Pergunte, envie um link ou anexe uma foto"};
 $("clip").onclick=()=>$("fi").click();
-$("fi").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;
- for(const f of files){try{const p=await prep(f);attachments.push({name:f.name,mime:f.type||"image/jpeg",data:p})}catch(err){alert(err.message)}}
- updateChip();};
-function updateChip(){if(!attachments.length){$("chip").classList.add("hide");return}
- $("chip").innerHTML="📎 <b>"+attachments.length+" arquivo(s):</b> "+attachments.map(a=>esc(a.name)).join(", ")+" <span style='opacity:0.7;cursor:pointer;margin-left:8px'>[limpar ✕]</span>";
- $("chip").classList.remove("hide")}
-$("chip").onclick=e=>{if(e.target.tagName==="SPAN"||e.target.textContent.includes("limpar")){attachments=[];updateChip()}};
+$("fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{att=await prep(f);$("chip").textContent="📎 "+f.name+" (toque para remover)";$("chip").classList.remove("hide")}catch(x){att=null;alert(x.message)}};
+$("chip").onclick=()=>{att=null;$("chip").classList.add("hide")};
 function b64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 async function prep(f){
- if(f.size>10e6)throw new Error(f.name+" muito grande (máx. 10MB).");
- if(f.type==="application/pdf"||f.type.startsWith("text/")||f.name.match(/\.(py|js|ts|json|csv|html|css|sql|txt)$/i)){
-  return b64(await f.arrayBuffer());
- }
- if(!f.type.startsWith("image/")&&!f.type.startsWith("video/"))throw new Error(f.name+": formato não suportado.");
- if(f.type.startsWith("video/"))return b64(await f.arrayBuffer());
+ if(f.type==="application/pdf"){if(f.size>6e6)throw new Error("PDF muito grande (máx. ~6 MB).");return{mime:f.type,data:b64(await f.arrayBuffer())}}
+ if(!f.type.startsWith("image/"))throw new Error("Use uma foto ou um PDF.");
  const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
- return c.toDataURL("image/jpeg",.85).split(",")[1]}
-
-async function checkBackgroundRecovery(){
- const saved=localStorage.getItem("drx_gen");if(!saved)return;
- localStorage.removeItem("drx_gen");
- try{const{cid,t0}=JSON.parse(saved);
-  const rec=await recover(cid,t0);
-  if(rec){if(!conv)conv=rec.id;openConv(rec.id)}
- }catch(_){}
-}
-
+ return{mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]}}
 async function recover(cid,t0){
- for(let i=0;i<16;i++){await new Promise(r=>setTimeout(r,4000));
+ for(let i=0;i<16;i++){await new Promise(r=>setTimeout(r,5000));
   let id=cid;
   if(!id){const{data:c}=await sb.from("conversations").select("id").eq("user_id",me.id).gte("created_at",new Date(t0-5000).toISOString()).order("created_at",{ascending:false}).limit(1);id=c&&c[0]&&c[0].id}
   if(!id)continue;
@@ -241,69 +219,26 @@ function finish(id,data,my,v,w){
  if(v===view){w.classList.remove("dots");if(data.image_path){w.textContent="Aqui está a sua imagem.";showImg(w,data.image_path)}else reply(w,data.reply);if(!my)conv=id;$("msgs").scrollTop=1e9}
  else unread.add(id);
  if(v===view)setTimeout(loadPending,50);loadConvs()}
-function setGenerating(gen){
- const btn=$("send");
- if(gen){
-  btn.textContent="⏹";
-  btn.title="Interromper resposta";
-  btn.onclick=stopGeneration;
- }else{
-  btn.textContent="Enviar";
-  btn.title="Enviar mensagem";
-  btn.onclick=send;
-  activeController=null;
-  localStorage.removeItem("drx_gen");
- }
-}
-function stopGeneration(){
- if(activeController){activeController.abort();activeController=null;}
- setGenerating(false);
- localStorage.removeItem("drx_gen");
- const w=document.querySelector(".m.a.dots");
- if(w){w.classList.remove("dots");w.textContent="[Resposta interrompida]";}
-}
-async function send(){let t=$("txt").value.trim();if(!t&&attachments.length)t="Analise e explique estes anexos.";if(!t)return;
+async function send(){let t=$("txt").value.trim();if(!t&&att)t="Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
- $("txt").value="";const atts=[...attachments];attachments=[];updateChip();
- if(!my)$("list").innerHTML="";add("user",t+(atts.length?"\n📎 "+atts.length+" anexo(s)":""));
- const im=imgMode;if(im){imgMode=false;$("img").classList.remove("p");$("txt").placeholder="Pergunte algo, envie arquivos ou cole um link..."}
+ $("txt").value="";const a=att;att=null;$("chip").classList.add("hide");
+ if(!my)$("list").innerHTML="";add("user",t+(a?"\n📎 anexo":""));
+ const im=imgMode;if(im){imgMode=false;$("img").classList.remove("p");$("txt").placeholder="Pergunte, envie um link ou anexe uma foto"}
  const w=add("assistant",im?"Criando a imagem":"Pensando",null,true);w.classList.add("dots");
- setGenerating(true);
- activeController=new AbortController();
- const t0=Date.now();
- localStorage.setItem("drx_gen",JSON.stringify({cid:my,t0}));
- let data=null,error=null,net=false;
- try{
-  const fnName=im?"image":"chat";
-  const fnBody=im?{prompt:t,conversation_id:my,attachment:atts[0]?{mime:atts[0].mime,data:atts[0].data}:null}:{message:t,conversation_id:my,attachments:atts,attachment:atts[0]?{mime:atts[0].mime,data:atts[0].data}:null};
-  const session=await sb.auth.getSession();
-  const token=session.data.session?.access_token||"";
-  const res=await fetch("https://twxqadcpgichcuazqyrm.supabase.co/functions/v1/"+fnName,{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"apikey":"sb_publishable_s6xHUK1gxPlGkWqpMDuFGg_n0aN0LJx"},
-   body:JSON.stringify(fnBody),
-   signal:activeController.signal
-  });
-  data=await res.json();
-  if(!res.ok)error={message:data.error||"Erro no servidor"};
- }catch(e){
-  if(e.name==="AbortError"){
-   pend.delete(key);setGenerating(false);return;
-  }
-  net=true;
- }
- setGenerating(false);
- if(net){
-  if(v===view){w.classList.remove("dots");w.textContent="Conexão pausada. Verificando conclusão em segundo plano..."}
+ const t0=Date.now();let data=null,error=null,net=false;
+ try{const r=await sb.functions.invoke(im?"image":"chat",{body:im?{prompt:t,conversation_id:my,attachment:a}:{message:t,conversation_id:my,attachment:a}});data=r.data;error=r.error}catch(e){net=true}
+ if(error&&error.name==="FunctionsFetchError")net=true;
+ if(net){ // a conexão caiu (ex.: você saiu do app): o servidor continua e salva a resposta, então confere
+  if(v===view){w.classList.remove("dots");w.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
   const rec=await recover(my,t0);pend.delete(key);
   if(rec)finish(rec.id,{reply:rec.m.content,image_path:rec.m.image_url},my,v,w);
-  else{if(v===view)w.textContent="Processamento concluído ou verificado. Abra a conversa para ver o resultado.";loadConvs()}
+  else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";loadConvs()}
   return}
  pend.delete(key);
- if(error){if(v===view){let m=error.message||"Erro ao falar com a IA.";w.classList.remove("dots");w.textContent=m}return}
+ if(error){if(v===view){let m="Erro ao falar com a IA.";try{const j=await error.context.json();m=j.error==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":(j.error||m)}catch(_){}
+   w.classList.remove("dots");w.textContent=m}return}
  if(data&&data.tokens_left!=null)tokens(data.tokens_left);
  finish(data.conversation_id,data,my,v,w)}
-
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)loadConvs()});
 $("send").onclick=send;
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}});
@@ -370,6 +305,7 @@ $("igmax").onchange=async()=>{await sb.from("ig_settings").update({max_per_day:M
 async function igPrep(f){
  if(f.type.startsWith("video/")){if(f.size>50e6)throw new Error(f.name+": vídeo acima de 50 MB.");return{blob:f,ext:f.type==="video/quicktime"?"mov":"mp4",type:"REELS",ct:f.type}}
  if(!f.type.startsWith("image/"))throw new Error(f.name+": use foto ou vídeo MP4/MOV.");
+ // o Instagram só aceita fotos entre 4:5 (vertical) e 1.91:1 (horizontal): ajusta com fundo desfocado, sem cortar a foto
  const bm=await createImageBitmap(f),ra=bm.width/bm.height;let cw=bm.width,ch=bm.height;
  if(ra<0.81)cw=Math.round(bm.height*0.81);else if(ra>1.85)ch=Math.round(bm.width/1.85);
  const k=Math.min(1,1440/Math.max(cw,ch)),c=document.createElement("canvas");c.width=Math.round(cw*k);c.height=Math.round(ch*k);
