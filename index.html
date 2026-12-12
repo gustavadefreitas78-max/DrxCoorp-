@@ -68,6 +68,15 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
 #cn .bx{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
 @media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px #0004}aside.open{transform:none}#menu{display:block}}
+.fcard{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;cursor:pointer}
+.fic{width:44px;height:44px;border-radius:10px;background:#c9644222;color:var(--ac);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.ftx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.ftx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftx small{color:var(--mu);font-size:12.5px}
+.fcard .dl{border:0;background:transparent;font-size:20px;padding:4px 8px}
+#fv{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.fh{display:flex;align-items:center;gap:8px;padding:8px 12px;position:relative}.fh b{flex:1;text-align:center;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fh button{border:0;background:transparent;font-size:20px}
+#fvmenu{position:absolute;right:12px;top:48px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px;display:flex;flex-direction:column;z-index:2;box-shadow:0 4px 18px #0003}#fvmenu button{font-size:15px;text-align:left;border:0;background:transparent}
+#fvf{flex:1;border:0;width:100%;background:#fff}
+#fvp{flex:1;margin:0;overflow:auto;background:#1c1b19;color:#ecebe4;padding:14px;font-size:13px}
 </style></head><body>
 
 <section id="auth"><div class="card">
@@ -105,6 +114,7 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
  <div id="pt" class="hide"><div class="row"><select id="tk2" style="width:auto"><option value="rule">Regra</option><option value="correction">Correção</option><option value="example">Exemplo</option></select><textarea id="tt" rows="2" placeholder="Ensine algo à Drx" style="flex:1;width:auto;min-width:200px"></textarea><button class="p" id="ta">Adicionar</button></div><div id="tl"></div></div>
 </div></section>
 
+<div id="fv" class="hide"><div class="fh"><button id="fvx">✕</button><b id="fvt"></b><button id="fvm">⋮</button><div id="fvmenu" class="hide"><button id="fvc">Copiar</button><button id="fvd">Baixar</button></div></div><iframe id="fvf" sandbox="allow-scripts"></iframe><pre id="fvp" class="hide"><code></code></pre></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -122,7 +132,7 @@ function md(t){let h="";
  String(t).split("```").forEach((p,i)=>{
   if(i%2){const m=p.match(/^([\w+#-]*)\n/),lang=m?m[1].toLowerCase():"",c=p.replace(/^[\w+#-]*\n/,"").replace(/\n$/,"");
    const fn=(c.split("\n")[0].match(/(?:arquivo|file|filename)\s*:\s*([\w.\/-]+)/i)||[])[1]||("drx-codigo."+(EXT[lang]||"txt"));
-   h+='<div class="cb"><div class="bar"><button class="dl" data-fn="'+esc(fn)+'">Baixar</button><button class="cp">Copiar</button></div><pre><code>'+esc(c)+"</code></pre></div>"}
+   if(isCard(c,lang))h+=cardHtml(fn,lang,c);else h+='<div class="cb"><div class="bar"><button class="dl" data-fn="'+esc(fn)+'">Baixar</button><button class="cp">Copiar</button></div><pre><code>'+esc(c)+"</code></pre></div>"}
   else{let list=null;p.split("\n").forEach(l=>{
     const li=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/),hd=l.match(/^#{1,4}\s+(.*)/);
     if(li){const tag=/^\s*\d+\./.test(l)?"ol":"ul";if(list!==tag){if(list)h+="</"+list+">";h+="<"+tag+">";list=tag}h+="<li>"+inline(li[1])+"</li>"}
@@ -148,6 +158,21 @@ function add(role,text,temp){const d=document.createElement("div");d.className="
  if(role==="user"||temp)d.textContent=text;else reply(d,text);$("list").appendChild(d);$("msgs").scrollTop=1e9;return d}
 function empty(){$("list").innerHTML='<div class="empty"><h1>Como posso ajudar hoje?</h1><div class="sg"><button data-s="Analise este vídeo e resuma os pontos principais.">🎥 Analisar vídeo</button><button data-s="Analise este site completo, incluindo o código: ">🌐 Analisar site</button><button data-s="Escreva um código completo para: ">💻 Escrever código</button><button data-s="Explique de forma simples: ">💡 Aprender algo</button></div></div>'}
 
+// ---- cartões de arquivo ----
+function isCard(c,lang){return /(?:arquivo|file|filename)\s*:/i.test(c.split("\n")[0])||lang==="html"||c.split("\n").length>14}
+function cardHtml(fn,lang,c){let t=fn.split("/").pop().replace(/\.[^.]+$/,"");t=t.charAt(0).toUpperCase()+t.slice(1);
+ return '<div class="cb fc" data-fn="'+esc(fn)+'" data-lang="'+esc(lang)+'"><div class="fcard"><div class="fic">&lt;/&gt;</div><div class="ftx"><b>'+esc(t)+'</b><small>Código · '+esc((EXT[lang]||lang||fn.split(".").pop()||"txt").toUpperCase())+'</small></div><button class="dl" data-fn="'+esc(fn)+'" title="Baixar">⇪</button></div><pre class="hide"><code>'+esc(c)+'</code></pre></div>'}
+let fvCode="",fvName="";
+function openFv(fn,lang,code){fvName=fn;fvCode=code;$("fvt").textContent=fn.split("/").pop();
+ const h=lang==="html"||/^\s*(<!--[\s\S]*?-->\s*)?<(!doctype html|html)/i.test(code);
+ $("fvf").classList.toggle("hide",!h);$("fvp").classList.toggle("hide",h);
+ if(h)$("fvf").srcdoc=code;else{$("fvf").srcdoc="";$("fvp").firstChild.textContent=code}
+ $("fvmenu").classList.add("hide");$("fv").classList.remove("hide")}
+document.addEventListener("click",e=>{const c=e.target.closest(".fcard");if(c&&!e.target.closest(".dl")){const cb=c.closest(".fc");openFv(cb.dataset.fn,cb.dataset.lang,cb.querySelector("pre").textContent)}});
+$("fvx").onclick=()=>{$("fv").classList.add("hide");$("fvf").srcdoc=""};
+$("fvm").onclick=()=>$("fvmenu").classList.toggle("hide");
+$("fvc").onclick=()=>{copy(fvCode,$("fvc"));setTimeout(()=>$("fvmenu").classList.add("hide"),900)};
+$("fvd").onclick=()=>{dl(fvName,fvCode);$("fvmenu").classList.add("hide")};
 // ---- auth ----
 $("login").onclick=()=>authgo(false);$("signup").onclick=()=>authgo(true);
 async function authgo(sign){const e=$("em").value.trim(),p=$("pw").value;$("amsg").textContent="";
@@ -206,9 +231,9 @@ async function uploadVid(f){
  if(s.error||!s.data?.upload_url)throw new Error(s.data?.error||s.error?.message||"Erro ao iniciar");
  const url=s.data.upload_url,cs=s.data.chunk_granularity||8*1024*1024;let off=0,name=null;
  while(off<f.size){const end=Math.min(off+cs,f.size),last=end===f.size;setChip("🎥 Enviando: "+Math.round(end/f.size*100)+"%");
-  const r=await fetch(url,{method:"POST",headers:{"Content-Type":mime,"X-Goog-Upload-Offset":String(off),"X-Goog-Upload-Command":last?"upload, finalize":"upload"},body:f.slice(off,end)});
-  if(!r.ok)throw new Error("Falha no upload ("+r.status+")");
-  if(last){const j=await r.json();name=j.file?.name||j.name}off=end}
+  const{data:{session:ss}}=await sb.auth.getSession();const r=await fetch(SB_URL+"/functions/v1/vupload",{method:"POST",headers:{Authorization:"Bearer "+ss.access_token,apikey:SB_KEY,"Content-Type":"application/octet-stream","x-upload-url":url,"x-upload-offset":String(off),"x-upload-last":last?"1":"0"},body:f.slice(off,end)});
+  if(!r.ok){let m="";try{m=(await r.json()).error}catch(_){}throw new Error("Falha no upload ("+r.status+") "+(m||""))}
+  if(last){const j=await r.json();name=j.name}off=end}
  if(!name)throw new Error("Sem identificador do vídeo");
  setChip("🎥 Processando vídeo...");
  for(;;){await new Promise(r=>setTimeout(r,3000));const st=await sb.functions.invoke("chat",{body:{action:"video_status",file:name}});
