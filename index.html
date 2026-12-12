@@ -100,9 +100,9 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
   <div id="msgs"><div class="in" id="list"></div></div>
   <div id="box"><div class="in">
    <div id="chip" class="hide"><span id="chipt"></span><button id="chipx" title="Remover">✕</button></div>
-   <textarea id="txt" rows="1" placeholder="Pergunte, envie um link de site ou anexe foto, PDF ou vídeo"></textarea>
-   <div class="tools"><button class="t" id="clip" title="Foto ou PDF">📎</button><button class="t" id="vid" title="Vídeo (qualquer tamanho)">🎥</button><button class="t" id="site" title="Analisar site completo">🌐</button><span class="sp"></span><button class="p" id="send">↑</button></div>
-   <input type="file" id="fi" accept="image/*,application/pdf" class="hide"><input type="file" id="vfi" accept="video/*" class="hide">
+   <textarea id="txt" rows="1" placeholder="Pergunte, envie um link de site ou anexe fotos, PDFs, vídeos, áudios ou qualquer arquivo"></textarea>
+   <div class="tools"><button class="t" id="clip" title="Anexar arquivos (qualquer tipo)">📎</button><button class="t" id="vid" title="Vídeo (qualquer tamanho)">🎥</button><button class="t" id="site" title="Analisar site completo">🌐</button><span class="sp"></span><button class="p" id="send">↑</button></div>
+   <input type="file" id="fi" multiple class="hide"><input type="file" id="vfi" accept="video/*" class="hide">
   </div></div>
  </main>
 </section>
@@ -137,9 +137,9 @@ async function dl(name,text){name=name.split("/").pop();const f=new File([text],
 function inline(s){return esc(s).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>")}
 function md(t){let h="";
  String(t).split("```").forEach((p,i)=>{
-  if(i%2){const m=p.match(/^([\w+#-]*)\n/),lang=m?m[1].toLowerCase():"",c=p.replace(/^[\w+#-]*\n/,"").replace(/\n$/,"");
-   const fn=(c.split("\n")[0].match(/(?:arquivo|file|filename)\s*:\s*([\w.\/-]+)/i)||[])[1]||("drx-codigo."+(EXT[lang]||"txt"));
-   if(isCard(c,lang))h+=cardHtml(fn,lang,c);else h+='<div class="cb"><div class="bar"><button class="dl" data-fn="'+esc(fn)+'">Baixar</button><button class="cp">Copiar</button></div><pre><code>'+esc(c)+"</code></pre></div>"}
+  if(i%2){const m=p.match(/^([\w+#-]*)([^\n]*)\n/),lang=m?m[1].toLowerCase():"",info=m&&/(?:arquivo|file|filename)\s*[:=]/i.test(m[2])?m[2]:"",c=p.replace(/^[\w+#-]*[^\n]*\n/,"").replace(/\n$/,"");
+   const fn=(info.match(/(?:arquivo|file|filename)\s*[:=]\s*([\w.\/-]+)/i)||[])[1]||(c.split("\n")[0].match(/(?:arquivo|file|filename)\s*:\s*([\w.\/-]+)/i)||[])[1]||("drx-codigo."+(EXT[lang]||"txt"));
+   if(isCard(c,lang)||info)h+=cardHtml(fn,lang,c);else h+='<div class="cb"><div class="bar"><button class="dl" data-fn="'+esc(fn)+'">Baixar</button><button class="cp">Copiar</button></div><pre><code>'+esc(c)+"</code></pre></div>"}
   else{let list=null;p.split("\n").forEach(l=>{
     const li=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/),hd=l.match(/^#{1,4}\s+(.*)/);
     if(li){const tag=/^\s*\d+\./.test(l)?"ol":"ul";if(list!==tag){if(list)h+="</"+list+">";h+="<"+tag+">";list=tag}h+="<li>"+inline(li[1])+"</li>"}
@@ -162,7 +162,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)copy(
  const d=e.target.closest(".dl");if(d)dl(d.dataset.fn,d.closest(".cb").querySelector("pre").textContent);
  const g=e.target.closest("[data-s]");if(g){$("txt").value=g.dataset.s;$("txt").focus()}});
 function add(role,text,temp){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");
- if(role==="user"||temp)d.textContent=text;else reply(d,text);$("list").appendChild(d);$("msgs").scrollTop=1e9;return d}
+ if(role==="user"||temp){const s=String(text),k=s.indexOf("⟦ARQUIVOS⟧");d.textContent=k<0?s:s.slice(0,k).trimEnd()+[...s.matchAll(/\[ARQUIVO ANEXADO: ([^\]\n]+)\]/g)].map(m=>"\n📎 "+m[1]).join("")}else reply(d,text);$("list").appendChild(d);$("msgs").scrollTop=1e9;return d}
 function empty(){$("list").innerHTML='<div class="empty"><h1>Como posso ajudar hoje?</h1><div class="sg"><button data-s="Analise este vídeo e resuma os pontos principais.">🎥 Analisar vídeo</button><button data-s="Analise este site completo, incluindo o código: ">🌐 Analisar site</button><button data-s="Escreva um código completo para: ">💻 Escrever código</button><button data-s="Explique de forma simples: ">💡 Aprender algo</button></div></div>'}
 
 // ---- parar + etapas ----
@@ -234,11 +234,61 @@ async function watchBusy(id){
  while(conv===id){await new Promise(r=>setTimeout(r,3000));c=await q();if(!c||!isBusy(c.busy_until))break}
  watching=null;if(conv===id){await openConv(id)}else{unread.add(id);loadConvs()}}
 // ---- anexos ----
+let docs=[];const TXTCAP=100000,TOTCAP=250000;
+const unx=s=>s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+function docTotal(){return docs.reduce((n,d)=>n+d.text.length,0)}
+function refreshChip(){const p=[];if(att)p.push(att.file?"🎥 vídeo":"🖼 mídia");docs.forEach(d=>p.push(d.name));setChip(p.length?"📎 "+p.join(", "):"")}
+async function addFiles(fs){
+ for(const f of fs){
+  try{
+   setChip("📎 Lendo "+f.name+"...");
+   if(f.type.startsWith("video/")){setChip("🎥 Iniciando envio...");att=await uploadVid(f);continue}
+   if(f.type.startsWith("image/")||f.type==="application/pdf"){att=await prep(f);continue}
+   if(f.type.startsWith("audio/")){if(f.size>18e6)throw new Error("Áudio muito grande (máx. ~18 MB).");att={mime:f.type,data:b64(await f.arrayBuffer())};continue}
+   let text=await readAny(f);
+   if(text.length>TXTCAP)text=text.slice(0,TXTCAP)+"\n[...arquivo cortado em "+TXTCAP+" caracteres...]";
+   if(docTotal()+text.length>TOTCAP)throw new Error("Limite de texto atingido; envie menos arquivos por vez.");
+   docs.push({name:f.name,text})
+  }catch(x){alert(f.name+": "+x.message)}
+ }
+ refreshChip()}
+function stringsOf(u8,f){const out=[];let cur="",len=0;const lim=Math.min(u8.length,4e6);
+ for(let i=0;i<lim&&len<20000;i++){const c=u8[i];if(c>=32&&c<127)cur+=String.fromCharCode(c);else{if(cur.length>=6){out.push(cur);len+=cur.length}cur=""}}
+ if(cur.length>=6)out.push(cur);
+ return "[Arquivo binário: "+f.name+", tipo "+(f.type||"desconhecido")+", "+f.size+" bytes. Não dá para ler o conteúdo exato; abaixo, os textos legíveis extraídos dele]\n"+out.join("\n").slice(0,20000)}
+async function readAny(f){
+ const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),n=f.name.toLowerCase();
+ if(/\.(docx|xlsx|pptx|odt|ods|odp|zip|jar|apk|epub)$/.test(n)||(u8[0]===0x50&&u8[1]===0x4b&&u8[2]===3&&u8[3]===4)){
+  if(!window.JSZip)throw new Error("Leitor de zip indisponível.");return await readZip(buf,n)}
+ if(u8[0]===0xFF&&u8[1]===0xFE)return new TextDecoder("utf-16le").decode(u8);
+ if(u8[0]===0xFE&&u8[1]===0xFF)return new TextDecoder("utf-16be").decode(u8);
+ const head=u8.subarray(0,8192);let bin=false;for(let i=0;i<head.length;i++)if(head[i]===0){bin=true;break}
+ if(!bin)return new TextDecoder("utf-8").decode(u8);
+ return stringsOf(u8,f)}
+async function readZip(buf,n){
+ const z=await JSZip.loadAsync(buf),names=Object.keys(z.files).filter(k=>!z.files[k].dir);
+ if(n.endsWith(".docx")&&z.files["word/document.xml"]){const x=await z.file("word/document.xml").async("string");return unx(x.replace(/<\/w:p>/g,"\n").replace(/<w:tab\/>/g,"\t").replace(/<w:br\/>/g,"\n").replace(/<[^>]+>/g,"")).trim()}
+ if(n.endsWith(".pptx")){const sl=names.filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/g).pop())-parseInt(b.match(/\d+/g).pop()));let o="";
+  for(let i=0;i<sl.length;i++){const x=await z.file(sl[i]).async("string");o+="--- Slide "+(i+1)+" ---\n"+[...x.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(m=>unx(m[1])).join("\n")+"\n"}return o}
+ if(n.endsWith(".xlsx")){let ss=[];if(z.files["xl/sharedStrings.xml"]){const x=await z.file("xl/sharedStrings.xml").async("string");ss=[...x.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>unx([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(t=>t[1]).join("")))}
+  const sh=names.filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort();let o="";
+  for(const k of sh){const x=await z.file(k).async("string");o+="--- "+k.split("/").pop().replace(".xml","")+" ---\n";
+   for(const r of x.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)){const cells=[];
+    for(const c of r[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){const t=(c[1].match(/t="(\w+)"/)||[])[1],ref=(c[1].match(/r="([A-Z]+\d+)"/)||[])[1]||"",v=(c[2]||"").match(/<v>([\s\S]*?)<\/v>/),is=(c[2]||"").match(/<is>[\s\S]*?<t[^>]*>([\s\S]*?)<\/t>/);
+     let val=v?v[1]:is?is[1]:"";if(t==="s")val=ss[+val]??"";if(val!=="")cells.push(ref+"="+unx(String(val)))}
+    if(cells.length)o+=cells.join(" | ")+"\n"}}
+  return o}
+ if(/\.(odt|ods|odp)$/.test(n)&&z.files["content.xml"]){return unx((await z.file("content.xml").async("string")).replace(/<\/text:p>/g,"\n").replace(/<[^>]+>/g,"")).trim()}
+ let o="Conteúdo do arquivo compactado ("+names.length+" arquivos):\n"+names.slice(0,200).join("\n")+"\n";
+ const tx=names.filter(k=>/\.(txt|md|json|js|mjs|ts|tsx|jsx|css|html|htm|xml|csv|tsv|yml|yaml|py|java|kt|cs|c|h|cpp|go|rs|php|rb|sh|sql|ini|toml|cfg|conf|log|svg|gd|lua|dart|swift)$/i.test(k)).slice(0,25);
+ for(const k of tx){if(o.length>TOTCAP/2)break;const t=await z.file(k).async("string");o+="\n--- "+k+" ---\n"+t.slice(0,20000)+"\n"}
+ return o}
+
 function setChip(t){$("chipt").textContent=t;$("chip").classList.toggle("hide",!t)}
-$("chipx").onclick=()=>{att=null;setChip("")};
+$("chipx").onclick=()=>{att=null;docs=[];setChip("")};
 $("clip").onclick=()=>$("fi").click();$("vid").onclick=()=>$("vfi").click();
 $("site").onclick=()=>{const t=$("txt");if(!/analise este site/i.test(t.value))t.value="Analise este site completo, incluindo o código: "+t.value;t.focus();grow()};
-$("fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+$("fi").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;await addFiles(fs);return;const f=fs[0];
  try{att=await prep(f);setChip("📎 "+f.name)}catch(x){att=null;alert(x.message)}};
 $("vfi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{setChip("🎥 Iniciando envio...");att=await uploadVid(f);setChip("🎥 Pronto: "+f.name)}
@@ -282,16 +332,16 @@ async function streamChat(body,signal,onEv){
  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
   while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);if(ev.startsWith("data: "))try{onEv(JSON.parse(ev.slice(6)))}catch(_){}}}}
 function finish(id,text,my,v,w){if(w.isConnected&&v===view){w.innerHTML="";reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else if(conv===id)openConv(id);else unread.add(id);loadConvs()}
-async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise este vídeo completo.":"Leia e explique este anexo.";if(!t)return;
+async function send(){let t=$("txt").value.trim();if(!t&&(att||docs.length))t=att&&att.file?"Analise este vídeo completo.":"Leia e explique o(s) anexo(s).";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);const sc=stopCtl[key]={cid:my,ac:new AbortController(),steps:[]};syncSend();
- $("txt").value="";grow();const a=att;att=null;setChip("");
- if(!my)$("list").innerHTML="";add("user",t+(a?(a.file?"\n🎥 vídeo":"\n📎 anexo"):""));
+ $("txt").value="";grow();const a=att,fl=docs;att=null;docs=[];setChip("");let tm=t;if(fl.length)tm=t+"\n\n⟦ARQUIVOS⟧"+fl.map(f=>"\n[ARQUIVO ANEXADO: "+f.name+"]\n"+f.text+"\n[FIM DO ARQUIVO: "+f.name+"]").join("");
+ if(!my)$("list").innerHTML="";add("user",t+(a?(a.file?"\n🎥 vídeo":"\n📎 anexo"):"")+fl.map(x=>"\n📎 "+x.name).join(""));
  const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div><span class="s1">Enviando...</span><small></small></div><span class="chev">›</span></div><div class="bd"></div>';
  $("list").appendChild(w);$("msgs").scrollTop=1e9;
  const s1=w.querySelector(".s1"),sm=w.querySelector("small"),bd=w.querySelector(".bd");w.querySelector(".st").onclick=()=>openSteps(sc);
  let full="",raf=0,cid=my,done=false,err=null,left=null;const t0=Date.now();
  const paint=()=>{raf=0;bd.innerHTML=md(full);$("msgs").scrollTop=1e9};
- try{await streamChat({message:t,conversation_id:my,attachment:a},sc.ac.signal,e=>{
+ try{await streamChat({message:tm,conversation_id:my,attachment:a},sc.ac.signal,e=>{
    if(e.type==="init"){sc.cid=e.conversation_id}else if(e.type==="status"){s1.textContent=e.text;sm.textContent="";addStep(sc,e.text)}
    else if(e.type==="thought"){const m=e.text.match(/\*\*(.+?)\*\*/);if(m){s1.textContent=m[1];addStep(sc,m[1])}sm.textContent=e.text.replace(/\*\*/g,"").slice(0,220)}
    else if(e.type==="delta"){if(!full){w.querySelector(".st").classList.add("fin");s1.textContent="Ver etapas ("+sc.steps.length+")";sc.done=true;if(shSc===sc)renderSteps(sc)}full+=e.text;if(!raf)raf=requestAnimationFrame(paint)}
