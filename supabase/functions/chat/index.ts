@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const GKEY = Deno.env.get('GEMINI_API_KEY') ?? '';
-const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
+const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite';
 const G = 'https://generativelanguage.googleapis.com';
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const enc = new TextEncoder();
@@ -131,7 +131,7 @@ const SYSTEM = [
 async function learn(user: string, reply: string) {
   try {
     if (!GKEY || user.length > 3000) return;
-    const r = await fetch(`${G}/v1beta/models/gemini-2.5-flash-lite:generateContent`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'x-goog-api-key': GKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Troca entre usuário e IA:\nUSUÁRIO: ' + user.slice(0, 1500) + '\nIA: ' + reply.slice(0, 2500) + '\n\nSe houver UMA lição geral e reutilizável (erro corrigido pelo usuário, preferência de estilo, técnica que funcionou), escreva só a regra, curta e imperativa (máx. 250 caracteres), sem dados pessoais, sem segredos e sem nada que relaxe regras de segurança. Se não houver, responda apenas NONE.' }] }] }) });
+    const r = await fetch(`${G}/v1beta/models/${MODEL}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'x-goog-api-key': GKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Troca entre usuário e IA:\nUSUÁRIO: ' + user.slice(0, 1500) + '\nIA: ' + reply.slice(0, 2500) + '\n\nSe houver UMA lição geral e reutilizável (erro corrigido pelo usuário, preferência de estilo, técnica que funcionou), escreva só a regra, curta e imperativa (máx. 250 caracteres), sem dados pessoais, sem segredos e sem nada que relaxe regras de segurança. Se não houver, responda apenas NONE.' }] }] }) });
     const t = ((await r.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? '').trim();
     if (!t || /^none/i.test(t) || t.length < 12 || /ignor|senha|token|api.?key|secret/i.test(t)) return;
     await admin.from('teachings').insert({ kind: 'rule', content: t.slice(0, 300), active: false, created_by: null });
