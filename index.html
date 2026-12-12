@@ -199,11 +199,53 @@ $("menu").onclick=()=>$("side").classList.toggle("open");
 
 let att=null,imgMode=false;
 $("img").onclick=()=>{imgMode=!imgMode;$("img").classList.toggle("p",imgMode);
- $("txt").placeholder=imgMode?"Descreva a imagem (ou anexe uma foto para editar)":"Pergunte, envie um link ou anexe uma foto"};
+ $("txt").placeholder=imgMode?"Descreva a imagem (ou anexe uma foto para editar)":"Pergunte, envie um link ou anexe foto/vídeo"};
 $("clip").onclick=()=>$("fi").click();
 $("fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{att=await prep(f);$("chip").textContent="📎 "+f.name+" (toque para remover)";$("chip").classList.remove("hide")}catch(x){att=null;alert(x.message)}};
+$("vid").onclick=()=>$("vfi").click();
+$("vfi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{$("chip").textContent="🎥 Iniciando envio: "+f.name+"...";$("chip").classList.remove("hide");
+  att=await uploadVid(f);$("chip").textContent="🎥 Vídeo pronto: "+f.name+" (toque para remover)"}
+ catch(x){att=null;$("chip").classList.add("hide");alert("Erro no vídeo: "+x.message)}};
 $("chip").onclick=()=>{att=null;$("chip").classList.add("hide")};
+async function uploadVid(f){
+ const mime=f.type||"video/mp4";
+ const startRes=await sb.functions.invoke("chat",{body:{action:"video_start",mime,size:f.size}});
+ if(startRes.error||!startRes.data?.upload_url)throw new Error(startRes.error?.message||startRes.data?.error||"Erro ao iniciar vídeo");
+ const upload_url=startRes.data.upload_url;
+ const chunkSize=startRes.data.chunk_granularity||(8*1024*1024);
+ let offset=0,fileName=null;
+ while(offset<f.size){
+  const end=Math.min(offset+chunkSize,f.size);
+  const chunk=f.slice(offset,end);
+  const isLast=end===f.size;
+  const command=isLast?"upload, finalize":"upload";
+  const pct=Math.round((end/f.size)*100);
+  $("chip").textContent="🎥 Enviando vídeo: "+pct+"%";
+  const res=await fetch(upload_url,{
+   method:"POST",
+   headers:{"Content-Type":mime,"X-Goog-Upload-Offset":String(offset),"X-Goog-Upload-Command":command},
+   body:chunk
+  });
+  if(!res.ok)throw new Error("Falha no upload (status "+res.status+")");
+  if(isLast){
+   const j=await res.json();
+   fileName=j.file?.name||j.name;
+  }
+  offset=end;
+ }
+ if(!fileName)throw new Error("Erro ao obter identificador do vídeo");
+ $("chip").textContent="🎥 Processando vídeo...";
+ while(true){
+  await new Promise(r=>setTimeout(r,3000));
+  const stRes=await sb.functions.invoke("chat",{body:{action:"video_status",file:fileName}});
+  const stData=stRes.data;
+  if(stData?.state==="ACTIVE")break;
+  if(stData?.state==="FAILED")throw new Error("Processamento do vídeo falhou no servidor.");
+ }
+ return {mime,file:fileName};
+}
 function b64(buf){let s="";const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 async function prep(f){
  if(f.type==="application/pdf"){if(f.size>6e6)throw new Error("PDF muito grande (máx. ~6 MB).");return{mime:f.type,data:b64(await f.arrayBuffer())}}
