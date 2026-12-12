@@ -61,6 +61,11 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
 .tabs{display:flex;gap:8px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .row{display:flex;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
 .row b{flex:1;min-width:140px;word-break:break-all;font-weight:500}.row input[type=number]{width:120px}
+.st{display:flex;gap:8px;align-items:flex-start;color:var(--mu);font-size:14px;margin-bottom:8px}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--ac);margin-top:8px;flex:none;animation:pl 1s infinite}@keyframes pl{50%{opacity:.25}}
+.st small{display:block;font-size:12.5px;opacity:.8;max-height:3.2em;overflow:hidden}
+#cn{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+#cn .bx{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
 @media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.2s;box-shadow:2px 0 12px #0004}aside.open{transform:none}#menu{display:block}}
 </style></head><body>
@@ -75,7 +80,7 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
 
 <section id="app" class="hide">
  <aside id="side"><div class="brand">Drx</div><button class="p" id="new">+ Nova conversa</button><div id="convs"></div>
-  <button id="admbtn" class="hide">Painel admin</button><div class="mu" id="who"></div><button id="out">Sair</button></aside>
+  <button id="cnbtn">Conectores</button><button id="admbtn" class="hide">Painel admin</button><div class="mu" id="who"></div><button id="out">Sair</button></aside>
  <main><header><button id="menu">☰</button><span class="sp"></span><span id="tk"></span></header>
   <div id="msgs"><div class="in" id="list"></div></div>
   <div id="box"><div class="in">
@@ -86,6 +91,12 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
   </div></div>
  </main>
 </section>
+
+<div id="cn" class="hide"><div class="bx"><div class="row" style="border:0;padding:0;background:none"><h2 style="flex:1">Conectores</h2><button id="cnx">Fechar</button></div>
+ <div class="mu">Conecte contas para a Drx ler e editar por você. Os tokens ficam criptografados no servidor.</div>
+ <div class="row" style="flex-direction:column;align-items:stretch"><b>GitHub</b><span class="mu" id="cn-github">Não conectado</span><input id="ct-github" type="password" placeholder="Token (ghp_...) com permissão repo"><div style="display:flex;gap:8px"><button class="p" data-c="github">Conectar</button><button data-d="github">Remover</button><a class="mu" target="_blank" href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=drx" style="align-self:center">Criar token</a></div></div>
+ <div class="row" style="flex-direction:column;align-items:stretch"><b>Supabase</b><span class="mu" id="cn-supabase">Não conectado</span><input id="ct-supabase" type="password" placeholder="Token de acesso (sbp_...)"><div style="display:flex;gap:8px"><button class="p" data-c="supabase">Conectar</button><button data-d="supabase">Remover</button><a class="mu" target="_blank" href="https://supabase.com/dashboard/account/tokens" style="align-self:center">Criar token</a></div></div>
+ <div class="mu" id="cnmsg"></div></div></div>
 
 <section id="adm" class="hide"><div class="in">
  <div class="row"><h2 style="flex:1">Painel admin</h2><button id="admx">Fechar</button></div>
@@ -200,7 +211,8 @@ async function prep(f){
  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
  return{mime:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]}}
 
-// ---- envio ----
+// ---- envio (streaming) ----
+const SB_URL="https://sqljvyfjmydjkxyuuclc.supabase.co",SB_KEY="sb_publishable_xFRG6bDeM4TmRlkLBt5n2A_2zwQjb35";
 async function recover(cid,t0){
  for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,5000));let id=cid;
   if(!id){const{data:c}=await sb.from("conversations").select("id").eq("user_id",me.id).gte("created_at",new Date(t0-5000).toISOString()).order("created_at",{ascending:false}).limit(1);id=c&&c[0]&&c[0].id}
@@ -208,24 +220,37 @@ async function recover(cid,t0){
   const{data:m}=await sb.from("messages").select("content").eq("conversation_id",id).eq("role","assistant").gte("created_at",new Date(t0).toISOString()).order("created_at",{ascending:false}).limit(1);
   if(m&&m[0])return{id,m:m[0]}}
  return null}
-function finish(id,text,my,v,w){if(v===view){w.classList.remove("dots");reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else unread.add(id);loadConvs()}
+async function streamChat(body,onEv){
+ const{data:{session}}=await sb.auth.getSession();
+ const r=await fetch(SB_URL+"/functions/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SB_KEY},body:JSON.stringify(body)});
+ if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json().catch(()=>({}));onEv({type:"error",error:j.error||"Erro ao falar com a IA."});return}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+ for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);if(ev.startsWith("data: "))try{onEv(JSON.parse(ev.slice(6)))}catch(_){}}}}
+function finish(id,text,my,v,w){if(v===view){w.innerHTML="";reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else unread.add(id);loadConvs()}
 async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise este vídeo completo.":"Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
  $("txt").value="";grow();const a=att;att=null;setChip("");
  if(!my)$("list").innerHTML="";add("user",t+(a?(a.file?"\n🎥 vídeo":"\n📎 anexo"):""));
- const w=add("assistant","Pensando",true);w.classList.add("dots");
- const t0=Date.now();let data=null,error=null,net=false;
- try{const r=await sb.functions.invoke("chat",{body:{message:t,conversation_id:my,attachment:a}});data=r.data;error=r.error}catch(e){net=true}
- if(error&&error.name==="FunctionsFetchError")net=true;
- if(net){if(v===view){w.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
-  const rec=await recover(my,t0);pend.delete(key);
-  if(rec)finish(rec.id,rec.m.content,my,v,w);else{if(v===view){w.classList.remove("dots");w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes."}loadConvs()}
-  return}
+ const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div><span class="s1">Enviando...</span><small></small></div></div><div class="bd"></div>';
+ $("list").appendChild(w);$("msgs").scrollTop=1e9;
+ const s1=w.querySelector(".s1"),sm=w.querySelector("small"),bd=w.querySelector(".bd");
+ let full="",raf=0,cid=my,done=false,err=null,left=null;const t0=Date.now();
+ const paint=()=>{raf=0;bd.innerHTML=md(full);$("msgs").scrollTop=1e9};
+ try{await streamChat({message:t,conversation_id:my,attachment:a},e=>{
+   if(e.type==="status"){s1.textContent=e.text;sm.textContent=""}
+   else if(e.type==="thought"){const m=e.text.match(/\*\*(.+?)\*\*/);if(m)s1.textContent=m[1];sm.textContent=e.text.replace(/\*\*/g,"").slice(0,220)}
+   else if(e.type==="delta"){if(!full)w.querySelector(".st").classList.add("hide");full+=e.text;if(!raf)raf=requestAnimationFrame(paint)}
+   else if(e.type==="done"){done=true;cid=e.conversation_id;left=e.tokens_left}
+   else if(e.type==="error"){err=e.error}})}
+ catch(_){if(!done&&!err)err="__net"}
  pend.delete(key);
- if(error){if(v===view){let m="Erro ao falar com a IA.";try{const j=await error.context.json();m=j.error==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":(j.error||m)}catch(_){}
-  w.classList.remove("dots");w.textContent=m}return}
- if(data&&data.tokens_left!=null)tokens(data.tokens_left);
- finish(data.conversation_id,data.reply,my,v,w)}
+ if(err==="__net"||(!done&&!err&&!full)){
+  if(v===view){w.querySelector(".st").classList.remove("hide");s1.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
+  const rec=await recover(my,t0);if(rec)finish(rec.id,rec.m.content,my,v,w);else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";loadConvs()}return}
+ if(err){if(v===view)w.textContent=err==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":err;loadConvs();return}
+ if(left!=null)tokens(left);
+ finish(cid,full||"(sem resposta)",my,v,w)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)loadConvs()});
 $("send").onclick=send;
 function grow(){const t=$("txt");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px"}
@@ -244,15 +269,26 @@ async function users(){const{data}=await sb.from("profiles").select("id,email,ro
   const b=document.createElement("button");b.textContent="Definir";
   b.onclick=async()=>{const{error}=await sb.rpc("admin_set_tokens",{target_user:u.id,new_amount:Math.max(0,parseInt(i.value)||0)});b.textContent=error?"Erro":"Salvo"};
   r.append(i,b);$("pu").appendChild(r)})}
-async function teach(){const{data}=await sb.from("teachings").select("id,kind,content,active").order("created_at",{ascending:false});
+async function teach(){const{data}=await sb.from("teachings").select("id,kind,content,active,created_by").order("created_at",{ascending:false});
  $("tl").innerHTML="";(data||[]).forEach(t=>{const r=document.createElement("div");r.className="row";
-  r.innerHTML=`<span class="mu">${esc(t.kind)}</span><b style="font-weight:400">${esc(t.content)}</b>`;
+  r.innerHTML=`<span class="mu">${esc(t.kind)}${t.created_by?"":" · sugerida pela IA"}</span><b style="font-weight:400">${esc(t.content)}</b>`;
   const a=document.createElement("button");a.textContent=t.active?"Ativa":"Pausada";
   a.onclick=async()=>{await sb.from("teachings").update({active:!t.active}).eq("id",t.id);teach()};
   const d=document.createElement("button");d.textContent="Apagar";
   d.onclick=async()=>{await sb.from("teachings").delete().eq("id",t.id);teach()};r.append(a,d);$("tl").appendChild(r)})}
 $("ta").onclick=async()=>{const c=$("tt").value.trim();if(!c)return;
  await sb.from("teachings").insert({kind:$("tk2").value,content:c,created_by:me.id});$("tt").value="";teach()};
+
+// ---- conectores ----
+async function cnLoad(){const r=await sb.functions.invoke("chat",{body:{action:"connector_list"}});const l=r.data?.connectors||[];
+ ["github","supabase"].forEach(p=>{const c=l.find(x=>x.provider===p);$("cn-"+p).textContent=c?"✅ Conectado ("+(c.label||"ok")+")":"Não conectado"})}
+$("cnbtn").onclick=()=>{$("side").classList.remove("open");$("cn").classList.remove("hide");$("cnmsg").textContent="";cnLoad()};
+$("cnx").onclick=()=>$("cn").classList.add("hide");
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const p=b.dataset.c,tok=$("ct-"+p).value.trim();if(!tok)return;
+ $("cnmsg").textContent="Validando...";const r=await sb.functions.invoke("chat",{body:{action:"connector_save",provider:p,token:tok}});
+ let m=r.data?.ok?"Conectado!":"Erro";if(r.error){try{m=(await r.error.context.json()).error}catch(_){}}
+ $("cnmsg").textContent=m;if(r.data?.ok)$("ct-"+p).value="";cnLoad()});
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{await sb.functions.invoke("chat",{body:{action:"connector_delete",provider:b.dataset.d}});cnLoad()});
 
 sb.auth.getSession().then(({data})=>{if(data.session)start()});
 </script></body></html>
