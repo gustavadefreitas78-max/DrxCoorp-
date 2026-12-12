@@ -265,10 +265,10 @@ function finish(id,data,my,v,w){
  if(v===view){w.classList.remove("dots");if(data.image_path){w.textContent="Aqui está a sua imagem.";showImg(w,data.image_path)}else reply(w,data.reply);if(!my)conv=id;$("msgs").scrollTop=1e9}
  else unread.add(id);
  loadConvs()}
-async function send(){let t=$("txt").value.trim();if(!t&&att)t="Leia e explique este anexo.";if(!t)return;
+async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Análise este vídeo enviado.":"Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
  $("txt").value="";const a=att;att=null;$("chip").classList.add("hide");
- if(!my)$("list").innerHTML="";add("user",t+(a?"\n📎 anexo":""));
+ if(!my)$("list").innerHTML="";add("user",t+(a?(a.file?"\n🎥 vídeo":"\n📎 anexo"):""));
  const im=imgMode;if(im){imgMode=false;$("img").classList.remove("p");$("txt").placeholder="Pergunte, envie um link ou anexe uma foto"}
  const w=add("assistant",im?"Criando a imagem":"Pensando",null,true);w.classList.add("dots");
  const t0=Date.now();let data=null,error=null,net=false;
