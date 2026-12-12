@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, package.json, capacitor.config.json, icon-only.png, .github/workflows/apk.yml]
+    paths: [package.json, capacitor.config.json, icon-only.png, .github/workflows/apk.yml]
 jobs:
   apk:
     runs-on: ubuntu-latest

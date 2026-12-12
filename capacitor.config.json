@@ -2,5 +2,9 @@
   "appId": "com.drxcoorp.app",
   "appName": "Drx",
   "webDir": "www",
-  "backgroundColor": "#faf9f5"
+  "backgroundColor": "#faf9f5",
+  "server": {
+    "url": "https://gustavadefreitas78-max.github.io/DrxCoorp-/",
+    "cleartext": false
+  }
 }
