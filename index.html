@@ -208,7 +208,7 @@ $("menu").onclick=()=>$("side").classList.toggle("open");
 // ---- segundo plano: se a Drx ainda trabalha nesta conversa, acompanha até terminar ----
 let watching=null;
 async function watchBusy(id){
- if(watching===id||pend.has(id))return;
+ if(watching===id)return;
  const q=async()=>(await sb.from("conversations").select("busy_until").eq("id",id).single()).data;
  let c=await q();if(!c||!isBusy(c.busy_until))return;
  watching=id;const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div>A Drx continua trabalhando nesta conversa em segundo plano...</div></div>';
@@ -263,7 +263,7 @@ async function streamChat(body,onEv){
  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
   while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);if(ev.startsWith("data: "))try{onEv(JSON.parse(ev.slice(6)))}catch(_){}}}}
-function finish(id,text,my,v,w){if(v===view){w.innerHTML="";reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else unread.add(id);loadConvs()}
+function finish(id,text,my,v,w){if(w.isConnected&&v===view){w.innerHTML="";reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else if(conv===id)openConv(id);else unread.add(id);loadConvs()}
 async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise este vídeo completo.":"Leia e explique este anexo.";if(!t)return;
  const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
  $("txt").value="";grow();const a=att;att=null;setChip("");
@@ -283,7 +283,7 @@ async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise
  pend.delete(key);
  if(err==="__net"||(!done&&!err&&!full)){
   if(v===view){w.querySelector(".st").classList.remove("hide");s1.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
-  const rec=await recover(my,t0);if(rec)finish(rec.id,rec.m.content,my,v,w);else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";loadConvs()}return}
+  const rec=await recover(my,t0);if(rec)finish(rec.id,rec.m.content,my,v,w);else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";if(!$("txt").value)$("txt").value=t;grow();loadConvs()}return}
  if(err){if(v===view)w.textContent=err==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":err;loadConvs();return}
  if(left!=null)tokens(left);
  finish(cid,full||"(sem resposta)",my,v,w)}
