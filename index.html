@@ -165,9 +165,10 @@ async function start(){
 function tokens(n){$("tk").textContent=Number(n).toLocaleString("pt-BR")+" tokens"}
 
 // ---- conversas ----
-async function loadConvs(){const{data}=await sb.from("conversations").select("id,title").eq("user_id",me.id).order("created_at",{ascending:false});
+const isBusy=b=>b&&new Date(b)>new Date();
+async function loadConvs(){const{data}=await sb.from("conversations").select("id,title,busy_until").eq("user_id",me.id).order("created_at",{ascending:false});
  $("convs").innerHTML="";(data||[]).forEach(c=>{const d=document.createElement("div");d.className="cv"+(c.id===conv?" on":"");
-  const t=document.createElement("span");t.className="ct";t.textContent=(unread.has(c.id)?"● ":"")+c.title;d.appendChild(t);
+  const t=document.createElement("span");t.className="ct";t.textContent=(unread.has(c.id)?"● ":"")+(isBusy(c.busy_until)?"⏳ ":"")+c.title;d.appendChild(t);
   const x=document.createElement("button");x.className="cx";x.textContent="🗑";x.onclick=e=>{e.stopPropagation();delConv(c.id,c.title)};d.appendChild(x);
   d.onclick=()=>openConv(c.id);$("convs").appendChild(d)})}
 async function delConv(id,title){if(!confirm('Apagar a conversa "'+title+'"?'))return;
@@ -175,10 +176,20 @@ async function delConv(id,title){if(!confirm('Apagar a conversa "'+title+'"?'))r
  unread.delete(id);if(conv===id){conv=null;view++;empty()}loadConvs()}
 async function openConv(id){conv=id;view++;unread.delete(id);$("side").classList.remove("open");$("list").innerHTML="";
  const{data}=await sb.from("messages").select("role,content").eq("conversation_id",id).order("created_at");
- (data||[]).forEach(m=>add(m.role,m.content));loadConvs()}
+ (data||[]).forEach(m=>add(m.role,m.content));loadConvs();watchBusy(id)}
 $("new").onclick=()=>{conv=null;view++;empty();$("side").classList.remove("open");loadConvs()};
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
+// ---- segundo plano: se a Drx ainda trabalha nesta conversa, acompanha até terminar ----
+let watching=null;
+async function watchBusy(id){
+ if(watching===id||pend.has(id))return;
+ const q=async()=>(await sb.from("conversations").select("busy_until").eq("id",id).single()).data;
+ let c=await q();if(!c||!isBusy(c.busy_until))return;
+ watching=id;const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div>A Drx continua trabalhando nesta conversa em segundo plano...</div></div>';
+ $("list").appendChild(w);$("msgs").scrollTop=1e9;
+ while(conv===id){await new Promise(r=>setTimeout(r,3000));c=await q();if(!c||!isBusy(c.busy_until))break}
+ watching=null;if(conv===id){await openConv(id)}else{unread.add(id);loadConvs()}}
 // ---- anexos ----
 function setChip(t){$("chipt").textContent=t;$("chip").classList.toggle("hide",!t)}
 $("chipx").onclick=()=>{att=null;setChip("")};
@@ -251,7 +262,7 @@ async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise
  if(err){if(v===view)w.textContent=err==="sem_tokens"?"Seus tokens acabaram. Peça ao administrador para liberar mais.":err;loadConvs();return}
  if(left!=null)tokens(left);
  finish(cid,full||"(sem resposta)",my,v,w)}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)loadConvs()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me){loadConvs();if(conv&&!pend.has(conv))watchBusy(conv)}});
 $("send").onclick=send;
 function grow(){const t=$("txt");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px"}
 $("txt").addEventListener("input",grow);
