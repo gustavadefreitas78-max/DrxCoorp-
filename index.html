@@ -77,6 +77,12 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
 #fvmenu{position:absolute;right:12px;top:48px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px;display:flex;flex-direction:column;z-index:2;box-shadow:0 4px 18px #0003}#fvmenu button{font-size:15px;text-align:left;border:0;background:transparent}
 #fvf{flex:1;border:0;width:100%;background:#fff}
 #fvp{flex:1;margin:0;overflow:auto;background:#1c1b19;color:#ecebe4;padding:14px;font-size:13px}
+.st{cursor:pointer;align-items:center}.st small{display:none}.st .s1{display:inline-block;max-width:68vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.st .chev{opacity:.6}.st i{margin-top:0}.st.fin i{animation:none;opacity:.35}
+#sh{position:fixed;inset:0;z-index:60;background:#0006;display:flex;align-items:flex-end}
+.shb{width:100%;max-height:70vh;overflow:auto;background:var(--sf);border-radius:20px 20px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom))}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shh b{font-weight:500}.shh button{border:0;background:transparent;font-size:20px}
+.stp{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:14.5px}.stp i{width:7px;height:7px;border-radius:50%;background:var(--mu);margin-top:9px;flex:none}
+.stp.cur{color:var(--mu)}.stp.cur i{background:var(--ac);animation:pl 1s infinite}
 </style></head><body>
 
 <section id="auth"><div class="card">
@@ -114,6 +120,7 @@ header .sp{flex:1}#menu{display:none;border:0;background:transparent;font-size:2
  <div id="pt" class="hide"><div class="row"><select id="tk2" style="width:auto"><option value="rule">Regra</option><option value="correction">Correção</option><option value="example">Exemplo</option></select><textarea id="tt" rows="2" placeholder="Ensine algo à Drx" style="flex:1;width:auto;min-width:200px"></textarea><button class="p" id="ta">Adicionar</button></div><div id="tl"></div></div>
 </div></section>
 
+<div id="sh" class="hide"><div class="shb"><div class="shh"><button id="shx">✕</button><b>Resumo</b><span style="width:34px"></span></div><div id="shl"></div></div></div>
 <div id="fv" class="hide"><div class="fh"><button id="fvx">✕</button><b id="fvt"></b><button id="fvm">⋮</button><div id="fvmenu" class="hide"><button id="fvc">Copiar</button><button id="fvd">Baixar</button></div></div><iframe id="fvf" sandbox="allow-scripts"></iframe><pre id="fvp" class="hide"><code></code></pre></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -158,6 +165,17 @@ function add(role,text,temp){const d=document.createElement("div");d.className="
  if(role==="user"||temp)d.textContent=text;else reply(d,text);$("list").appendChild(d);$("msgs").scrollTop=1e9;return d}
 function empty(){$("list").innerHTML='<div class="empty"><h1>Como posso ajudar hoje?</h1><div class="sg"><button data-s="Analise este vídeo e resuma os pontos principais.">🎥 Analisar vídeo</button><button data-s="Analise este site completo, incluindo o código: ">🌐 Analisar site</button><button data-s="Escreva um código completo para: ">💻 Escrever código</button><button data-s="Explique de forma simples: ">💡 Aprender algo</button></div></div>'}
 
+// ---- parar + etapas ----
+const stopCtl={};let shSc=null;
+function syncSend(){const p=pend.has(conv||"new"),b=$("send");b.textContent=p?"■":"↑";b.title=p?"Parar":"Enviar"}
+function stopGen(k){const sc=stopCtl[k];if(!sc||sc.stopping)return;sc.stopping=true;
+ if(sc.cid)sb.functions.invoke("chat",{body:{action:"stop",conversation_id:sc.cid}});
+ setTimeout(()=>{if(stopCtl[k]===sc)sc.ac.abort()},sc.cid?8000:400)}
+function addStep(sc,t){t=String(t||"").trim();if(!t||/^Pensando\.*$/.test(t))return;const s=sc.steps;if(s[s.length-1]===t)return;s.push(t);if(shSc===sc)renderSteps(sc)}
+function renderSteps(sc){let h="";sc.steps.forEach(t=>{h+='<div class="stp"><i></i><span>'+esc(t)+'</span></div>'});if(!sc.done)h+='<div class="stp cur"><i></i><span>Pensando</span></div>';$("shl").innerHTML=h||'<div class="stp cur"><i></i><span>Enviando</span></div>'}
+function openSteps(sc){shSc=sc;renderSteps(sc);$("sh").classList.remove("hide")}
+$("shx").onclick=()=>{shSc=null;$("sh").classList.add("hide")};
+$("sh").onclick=e=>{if(e.target.id==="sh"){shSc=null;$("sh").classList.add("hide")}};
 // ---- cartões de arquivo ----
 function isCard(c,lang){return /(?:arquivo|file|filename)\s*:/i.test(c.split("\n")[0])||lang==="html"||c.split("\n").length>14}
 function cardHtml(fn,lang,c){let t=fn.split("/").pop().replace(/\.[^.]+$/,"");t=t.charAt(0).toUpperCase()+t.slice(1);
@@ -199,10 +217,10 @@ async function loadConvs(){const{data}=await sb.from("conversations").select("id
 async function delConv(id,title){if(!confirm('Apagar a conversa "'+title+'"?'))return;
  const{error}=await sb.from("conversations").delete().eq("id",id);if(error){alert("Não consegui apagar: "+error.message);return}
  unread.delete(id);if(conv===id){conv=null;view++;empty()}loadConvs()}
-async function openConv(id){conv=id;view++;unread.delete(id);$("side").classList.remove("open");$("list").innerHTML="";
+async function openConv(id){conv=id;view++;unread.delete(id);syncSend();$("side").classList.remove("open");$("list").innerHTML="";
  const{data}=await sb.from("messages").select("role,content").eq("conversation_id",id).order("created_at");
  (data||[]).forEach(m=>add(m.role,m.content));loadConvs();watchBusy(id)}
-$("new").onclick=()=>{conv=null;view++;empty();$("side").classList.remove("open");loadConvs()};
+$("new").onclick=()=>{conv=null;view++;syncSend();empty();$("side").classList.remove("open");loadConvs()};
 $("menu").onclick=()=>$("side").classList.toggle("open");
 
 // ---- segundo plano: se a Drx ainda trabalha nesta conversa, acompanha até terminar ----
@@ -256,31 +274,31 @@ async function recover(cid,t0){
   const{data:m}=await sb.from("messages").select("content").eq("conversation_id",id).eq("role","assistant").gte("created_at",new Date(t0).toISOString()).order("created_at",{ascending:false}).limit(1);
   if(m&&m[0])return{id,m:m[0]}}
  return null}
-async function streamChat(body,onEv){
+async function streamChat(body,signal,onEv){
  const{data:{session}}=await sb.auth.getSession();
- const r=await fetch(SB_URL+"/functions/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SB_KEY},body:JSON.stringify(body)});
+ const r=await fetch(SB_URL+"/functions/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token,apikey:SB_KEY},body:JSON.stringify(body),signal});
  if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json().catch(()=>({}));onEv({type:"error",error:j.error||"Erro ao falar com a IA."});return}
  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
   while((i=buf.indexOf("\n\n"))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);if(ev.startsWith("data: "))try{onEv(JSON.parse(ev.slice(6)))}catch(_){}}}}
 function finish(id,text,my,v,w){if(w.isConnected&&v===view){w.innerHTML="";reply(w,text);if(!my)conv=id;$("msgs").scrollTop=1e9}else if(conv===id)openConv(id);else unread.add(id);loadConvs()}
 async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise este vídeo completo.":"Leia e explique este anexo.";if(!t)return;
- const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);
+ const my=conv,key=my||"new",v=view;if(pend.has(key))return;pend.add(key);const sc=stopCtl[key]={cid:my,ac:new AbortController(),steps:[]};syncSend();
  $("txt").value="";grow();const a=att;att=null;setChip("");
  if(!my)$("list").innerHTML="";add("user",t+(a?(a.file?"\n🎥 vídeo":"\n📎 anexo"):""));
- const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div><span class="s1">Enviando...</span><small></small></div></div><div class="bd"></div>';
+ const w=document.createElement("div");w.className="m a";w.innerHTML='<div class="st"><i></i><div><span class="s1">Enviando...</span><small></small></div><span class="chev">›</span></div><div class="bd"></div>';
  $("list").appendChild(w);$("msgs").scrollTop=1e9;
- const s1=w.querySelector(".s1"),sm=w.querySelector("small"),bd=w.querySelector(".bd");
+ const s1=w.querySelector(".s1"),sm=w.querySelector("small"),bd=w.querySelector(".bd");w.querySelector(".st").onclick=()=>openSteps(sc);
  let full="",raf=0,cid=my,done=false,err=null,left=null;const t0=Date.now();
  const paint=()=>{raf=0;bd.innerHTML=md(full);$("msgs").scrollTop=1e9};
- try{await streamChat({message:t,conversation_id:my,attachment:a},e=>{
-   if(e.type==="status"){s1.textContent=e.text;sm.textContent=""}
-   else if(e.type==="thought"){const m=e.text.match(/\*\*(.+?)\*\*/);if(m)s1.textContent=m[1];sm.textContent=e.text.replace(/\*\*/g,"").slice(0,220)}
-   else if(e.type==="delta"){if(!full)w.querySelector(".st").classList.add("hide");full+=e.text;if(!raf)raf=requestAnimationFrame(paint)}
+ try{await streamChat({message:t,conversation_id:my,attachment:a},sc.ac.signal,e=>{
+   if(e.type==="init"){sc.cid=e.conversation_id}else if(e.type==="status"){s1.textContent=e.text;sm.textContent="";addStep(sc,e.text)}
+   else if(e.type==="thought"){const m=e.text.match(/\*\*(.+?)\*\*/);if(m){s1.textContent=m[1];addStep(sc,m[1])}sm.textContent=e.text.replace(/\*\*/g,"").slice(0,220)}
+   else if(e.type==="delta"){if(!full){w.querySelector(".st").classList.add("fin");s1.textContent="Ver etapas ("+sc.steps.length+")";sc.done=true;if(shSc===sc)renderSteps(sc)}full+=e.text;if(!raf)raf=requestAnimationFrame(paint)}
    else if(e.type==="done"){done=true;cid=e.conversation_id;left=e.tokens_left}
    else if(e.type==="error"){err=e.error}})}
  catch(_){if(!done&&!err)err="__net"}
- pend.delete(key);
+ pend.delete(key);delete stopCtl[key];syncSend();
  if(err==="__net"||(!done&&!err&&!full)){
   if(v===view){w.querySelector(".st").classList.remove("hide");s1.textContent="Conexão interrompida. Verificando se a resposta foi salva..."}
   const rec=await recover(my,t0);if(rec)finish(rec.id,rec.m.content,my,v,w);else{if(v===view)w.textContent="Não consegui confirmar a resposta. Abra a conversa de novo em instantes.";if(!$("txt").value)$("txt").value=t;grow();loadConvs()}return}
@@ -288,7 +306,7 @@ async function send(){let t=$("txt").value.trim();if(!t&&att)t=att.file?"Analise
  if(left!=null)tokens(left);
  finish(cid,full||"(sem resposta)",my,v,w)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me){loadConvs();if(conv&&!pend.has(conv))watchBusy(conv)}});
-$("send").onclick=send;
+$("send").onclick=()=>{const k=conv||"new";if(pend.has(k))stopGen(k);else send()};
 function grow(){const t=$("txt");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px"}
 $("txt").addEventListener("input",grow);
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}});
